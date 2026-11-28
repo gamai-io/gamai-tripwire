@@ -8,8 +8,8 @@ checklist; it takes about twenty minutes on a running site.
 ## 1. Generate
 
 ```bash
-python3 -m tripwire canary --out canaries.json --count 5
-# each token is credential-shaped (e.g. "tw_live_…") and recorded with its SHA-256
+python3 -m tripwire canary generate --count 5 --registry canaries.json
+# prints each token once (e.g. "tw_CiQz…"); the registry stores only their sha256 and ids
 ```
 
 Do not paste the tokens into a chat, a ticket or an email. The registry (`canaries.json`) holds hashes
@@ -25,7 +25,9 @@ and metadata; the plaintext is printed once, to the terminal.
 | an API spec served for agents | `/openapi.json` with an example token | agents parse specs to find paths; the spec is the trap |
 
 ```bash
-python3 -m tripwire canary --plant --registry canaries.json --dir /var/www/decoy
+python3 -m tripwire canary generate --count 1 --registry canaries.json \
+  --plant-dir /var/www/decoy
+# --plant-dir writes one decoy document per token; note the path in the site's own docs
 ```
 
 ## 3. Watch and verify
@@ -34,8 +36,9 @@ python3 -m tripwire canary --plant --registry canaries.json --dir /var/www/decoy
 # the scanner reads the access log and reports canary_used as a critical finding
 python3 -m tripwire watch --log /var/log/nginx/access.log --registry canaries.json
 
-# check that a specific token is the planted one, without revealing it
-python3 -m tripwire check --token "$TOKEN" --registry canaries.json   # exit 0 = yes
+# is a string one of our planted tokens? exit 0 = yes, 1 = no (the token is never printed back)
+python3 -m tripwire check --token "$TOKEN" --registry canaries.json
+# {"canaries": ["ab078b1daf7d"], "planted": true}
 ```
 
 `canary_used` carries **10 points and is critical on its own**: it is the only rule that can deny
