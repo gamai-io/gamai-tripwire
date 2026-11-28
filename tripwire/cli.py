@@ -15,6 +15,39 @@ def _emit(obj) -> None:
     print(json.dumps(obj, indent=1, ensure_ascii=False, sort_keys=True))
 
 
+PROFILES = {
+    # the defaults are for a person reading a log; a cron on production traffic wants fewer, louder
+    # alerts, and a strict site wants volume pressure visible earlier
+    "default": {},
+    "prod": {"min_level": "medium", "deny_ttl": 3600, "deny_max": 1000,
+             "state_ttl": 3600, "baseline_factor": 3.0, "baseline_floor": 10,
+             "data_volume_mb": "50"},
+    "strict": {"min_level": "low", "deny_ttl": 7200, "deny_max": 5000,
+               "state_ttl": 1800, "baseline_factor": 2.0, "baseline_floor": 5,
+               "data_volume_mb": "20"},
+}
+
+
+def _apply_profile(a) -> None:
+    """Apply a preset only to values the caller left at the built-in default.
+
+    An explicit `--min-level high` must not be overwritten by `--profile strict`; that is the whole
+    reason the profile is a *default* and not an override.
+    """
+    preset = PROFILES.get(getattr(a, "profile", "default"), {})
+    if not preset:
+        return
+    defaults = {"min_level": "medium", "deny_ttl": 3600, "deny_max": 1000, "state_ttl": 3600,
+                "baseline_factor": 3.0, "baseline_floor": 10}
+    for key, value in defaults.items():
+        if getattr(a, key, None) == value:
+            setattr(a, key, preset.get(key, value))
+    # data volume lives in an env var because detect.py reads it there; setdefault keeps an
+    # operator's own TRIPWIRE_DATA_VOLUME_MB
+    os.environ.setdefault("TRIPWIRE_DATA_VOLUME_MB", str(preset.get("data_volume_mb", "50")))
+    a.profile_applied = True
+
+
 def _proxy_problem(values, allow_wide: bool) -> dict | None:
     """A prefix wide enough to include the attacker trusts the attacker.
 
@@ -38,7 +71,8 @@ def _proxy_problem(values, allow_wide: bool) -> dict | None:
     return None
 
 
-def main(argv=None) -> int:
+def build_parser() -> argparse.ArgumentParser:
+    """The parser, separately, so the profile behaviour can be tested without running a scan."""
     ap = argparse.ArgumentParser(prog="tripwire",
                                  description="Detect an inbound agent by behaviour, not blocklists.")
     sub = ap.add_subparsers(dest="cmd")
@@ -105,6 +139,8 @@ def main(argv=None) -> int:
                          action="store_true",
                          help="permit --trusted-proxy prefixes shorter than /16 (IPv4) "
                               "or /48 (IPv6), e.g. a whole /8 you actually own")
+    p_watch.add_argument("--profile", choices=("default", "prod", "strict"), default="default",
+                         help="threshold preset; an explicit flag always wins over the profile")
     p_watch.add_argument("--exceptions", default=None,
                          help="JSON whitelist with ip, until and approver")
     p_watch.add_argument("--ignore", action="append", default=None,
@@ -114,7 +150,14 @@ def main(argv=None) -> int:
     p_check.add_argument("--token", required=True)
     p_check.add_argument("--registry", default="canaries.json")
 
+    return ap
+
+
+def main(argv=None) -> int:
+    ap = build_parser()
     a = ap.parse_args(argv)
+    if getattr(a, "cmd", "") == "watch":
+        _apply_profile(a)
 
     if a.cmd == "canary":
         if a.action == "generate":

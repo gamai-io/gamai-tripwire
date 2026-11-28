@@ -139,3 +139,24 @@ proposal rather than discovering it in the pilot.
 - **Streaming is chunked, not incremental.** It bounds memory by the window, but a
   rule that needs two events in different chunks can be missed; the window is the
   unit of correctness.
+
+## Threshold profiles (`--profile`)
+
+The defaults are tuned for a person reading a log once. A cron on production traffic wants fewer, louder
+alerts; a strict site wants volume pressure visible earlier. A profile fills values you left at their
+default — **an explicit flag always wins**, so `--profile prod --min-level high` keeps `high`.
+
+| setting | default | `--profile prod` | `--profile strict` |
+|---|---|---|---|
+| `--min-level` | medium | medium | **low** |
+| `TRIPWIRE_DATA_VOLUME_MB` | 50 | 50 | **20** |
+| `--deny-ttl` | 3600 | 3600 | **7200** |
+| `--deny-max` | 1000 | 1000 | **5000** |
+| `--state-ttl` | 3600 | 3600 | **1800** |
+| `--baseline-factor` | 3.0 | 3.0 | **2.0** |
+| `--baseline-floor` | 10 | 10 | **5** |
+
+`prod` is deliberately the same as the defaults where it matters (min-level medium): what it buys is a
+documented, reviewable baseline rather than a stricter scan. `strict` is the one that changes numbers,
+and it should be justified by the site's own false-positive budget — start there, measure for a week, then
+move. A profile never enables `--deny-unsafe`: denying on volume alone stays an explicit choice.
