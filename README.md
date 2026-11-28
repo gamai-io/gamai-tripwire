@@ -1,6 +1,13 @@
 # gamai-tripwire
 
-Detect an **inbound** AI agent by what it does, not by who it claims to be.
+Detect **automated and agent-like behaviour** inbound from an access log — planted canaries,
+spec-derived novel paths, tool switching, key probing — and refuse to blame what the evidence does
+not support.
+
+**What it cannot do:** it does not tell an AI agent from any other script. A Python `httpx` loop and
+a coding agent look the same in a log, and claiming otherwise would be a stronger statement than the
+data supports. What it can say is that a client behaved like an automated one, with the evidence, and
+block only when the evidence is cumulative (see `docs/FALSE_POSITIVES.md`).
 
 Built from the November 2026 incident in which an attacker used an open-source
 coding agent, a browser and `curl` against a financial firm: no blocklist

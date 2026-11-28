@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gamai-tripwire"
 version = "0.8.16"
-description = "Detect an inbound AI agent by behaviour, not blocklists: planted canaries, spec-derived novel paths, tool switching, key probing."
+description = "Detect automated/agent-like behaviour inbound (canaries, spec-derived paths, tool switching, key probing); does not claim to tell an AI agent from any other script."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
