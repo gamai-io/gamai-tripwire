@@ -266,6 +266,19 @@ def analyse(rows: list[dict], registry: dict | None = None, window: int = 600,
             session["points"] += 3
             session["level"] = _level(session["points"])
 
+    volume_limit = data_volume_limit()
+    for ip, session in base["sessions"].items():
+        rows_for_ip = [row for row in in_window if str(row.get("ip")) == ip]
+        total = sum(int(row.get("bytes") or 0) for row in rows_for_ip)
+        if total >= volume_limit:
+            points = 4 if total >= 2 * volume_limit else 3
+            session["findings"].append({
+                "rule": "data_volume", "points": points,
+                "detail": "%.1f MB sent to this address (limit %.0f MB, %d requests)"
+                          % (total / 1e6, volume_limit / 1e6, len(rows_for_ip))})
+            session["points"] += points
+            session["level"] = _level(session["points"])
+
     for item in wide_probe(in_window):
         session = base["sessions"].get(item["ip"])
         if session is not None:
@@ -746,9 +759,23 @@ def path_burst(rows: list[dict], threshold: int = 40, within: float = 60.0) -> l
     return out
 
 
+def data_volume_limit() -> int:
+    """Bytes per address in the window above which the transfer is worth a look.
+
+    50 MB by default: small enough to catch a database dump on a normal API, large enough that a
+    dashboard or an image gallery does not trip it. Behaviour, not identity - it never blocks alone
+    (see `deny_evidence`), and the agencies' own guidance warns that volume alone is noisy.
+    """
+    try:
+        mb = float(os.environ.get("TRIPWIRE_DATA_VOLUME_MB", "50"))
+    except ValueError:
+        mb = 50.0
+    return int(max(1.0, mb) * 1_000_000)
+
+
 IDENTITY_RULES = {"canary_used", "key_probing", "auth_failure_streak",
                   "key_across_addresses"}
-BEHAVIOUR_RULES = {"ua_flip", "tool_switch", "docs_link_follow",
+BEHAVIOUR_RULES = {"ua_flip", "tool_switch", "docs_link_follow", "data_volume",
                    "spec_derived_novel_path", "read_after_submit"}
 
 

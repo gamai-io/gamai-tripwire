@@ -1,0 +1,59 @@
+# Honeytokens: the one signal that does not need a baseline
+
+The UK NCSC recommends decoys to catch and slow agentic attackers, and Switzerland lists the same idea
+under behaviour to watch. A planted token is decisive because **no legitimate client ever sends one** —
+unlike velocity or volume, it needs no baseline, no tuning and no history. This is the deployment
+checklist; it takes about twenty minutes on a running site.
+
+## 1. Generate
+
+```bash
+python3 -m tripwire canary --out canaries.json --count 5
+# each token is credential-shaped (e.g. "tw_live_…") and recorded with its SHA-256
+```
+
+Do not paste the tokens into a chat, a ticket or an email. The registry (`canaries.json`) holds hashes
+and metadata; the plaintext is printed once, to the terminal.
+
+## 2. Plant where only a scraper would look
+
+| location | example | why it works |
+|---|---|---|
+| a decoy document in the web root | `/docs/internal-api.md` containing `API key: tw_live_…` | a human reads the page; a scraper follows every link and copies every string |
+| an old, "deprecated" endpoint | `/api/v1/legacy/config` returning the token in JSON | nothing links to it, so any request is suspicious by construction |
+| a robots-disallowed path | `/private/notes.txt` | crawlers that ignore `robots.txt` take the bait |
+| an API spec served for agents | `/openapi.json` with an example token | agents parse specs to find paths; the spec is the trap |
+
+```bash
+python3 -m tripwire canary --plant --registry canaries.json --dir /var/www/decoy
+```
+
+## 3. Watch and verify
+
+```bash
+# the scanner reads the access log and reports canary_used as a critical finding
+python3 -m tripwire watch --log /var/log/nginx/access.log --registry canaries.json
+
+# check that a specific token is the planted one, without revealing it
+python3 -m tripwire check --token "$TOKEN" --registry canaries.json   # exit 0 = yes
+```
+
+`canary_used` carries **10 points and is critical on its own**: it is the only rule that can deny
+without corroboration (`detect.deny_evidence` allows identity evidence only).
+
+## 4. What not to do
+
+- **Do not plant real credentials.** A token that would work somewhere else is a liability; ours are
+  deliberately useless strings.
+- **Do not plant inside the app's own config.** A misconfigured deploy could ship it to a client.
+- **Do not expect coverage.** A canary catches clients that read the page it lives on. An attacker who
+  only touches the documented API never sees it, which is why the behaviour rules still matter.
+- **Rotate after a hit.** Once used, a token is burned: regenerate the set, re-plant, and check the
+  reason the token was reachable (usually an index page listing the decoy).
+
+## 5. What the numbers say
+
+Behaviour-only detection in this repository flags **64 of 80** attack sessions at the high tier and
+**0 of 360** benign sessions (`docs/FALSE_POSITIVES.md`, held-out seed `771122`). That is good, but it
+needs a window of activity. A canary fires on the **first** request, which is why it is weighted higher
+than any behavioural rule.
