@@ -6,7 +6,6 @@ The failure this prevents is a cron that says `--min-level high --profile prod` 
 from __future__ import annotations
 
 import os
-import sys
 import unittest
 
 from tripwire import cli
