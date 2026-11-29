@@ -1,4 +1,10 @@
 # Changelog
+
+## 0.9.1 — 2026-11-29
+
+- Adds `tests/test_stack_block.py`: the generated stack block in the README must keep its markers, all
+  seven layer names and the "not a certificate / not tamper-proof / not audited" sentence. Suite 182 → 185.
+
 ## 0.9.0 — 2026-11-29
 
 ### Added
