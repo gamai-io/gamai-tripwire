@@ -26,10 +26,10 @@ not support.
 **What it cannot do:** it does not tell an AI agent from any other script. A Python `httpx` loop and
 a coding agent look the same in a log, and claiming otherwise would be a stronger statement than the
 data supports. What it can say is that a client behaved like an automated one, with the evidence, and
-block only when the evidence is cumulative (see `
+block only when the evidence is cumulative (see `docs/FALSE_POSITIVES.md`).
+
 One day of this site's own traffic, and the address column that hid the scanners behind a tunnel:
 `docs/REAL_TRAFFIC.md` (7,975 requests, 1,251 clients after XFF resolution).
-docs/FALSE_POSITIVES.md`).
 
 Built from the November 2026 incident in which an attacker used an open-source
 coding agent, a browser and `curl` against a financial firm: no blocklist
@@ -214,11 +214,11 @@ python3 tools/measure.py --corpus corpus
 
 | corpus | result |
 |---|---|
-| 360 benign sessions (adds a service that shares one **working** key across 4 egress addresses) | **0 flagged**, at any level |
+| 360 benign sessions (adds a service that shares one **working** key across 4 egress addresses) | **0 at medium or higher**; 51/360 score `tool_switch`=2 at `low` (alert, never deny) |
 | 80 attack sessions (adds a key rotated across 8 addresses) | **64 high**, **80 medium or higher** |
-| **held-out corpus**, different seed (771122), same 360/80 split | **0 flagged**, **64 high**, **80 medium+** — identical to the tuning seed |
+| **held-out corpus**, different seed (771122), same 360/80 split | **0 at medium or higher**, **64 high**, **80 medium+** — identical to the tuning seed |
 | this server's nginx log (snapshot 2026-11-24): 4,048 requests, 238 sources | 5 flagged ≥ medium, **0 proven false positives**, 3 confirmed WordPress probing + a 770-path scanner that answers only 301 |
-| 100,000 requests from one address on one path, one key | **1.20 s** with gama-mandate 0.44+ (658 s before the fix, and zero findings) |
+| 100,000 requests from one address on one path, one key | **1.20 s** analyse on the 2026-11-24 host (658 s before the fix); a 2026-11-29 re-run on a different box measured 7.9 s — the number depends on the machine, and the command is `python3 tools/bench.py` |
 
 Method, per-family tables and the four changes the measurement forced (including
 `tool_switch` dropping from 3 to 2 because it flagged 50 of 300 benign sessions)
@@ -281,7 +281,7 @@ and what is deliberately missing are in
 python -m pytest -q tests/
 ```
 
-190 tests collected (2 need nginx; they skip where it is absent): the reported timeline scores **high** with all four decisive rules; a
+192 tests collected (2 need nginx; they skip where it is absent): the reported timeline scores **high** with all four decisive rules; a
 canary in the same log is **critical**; a developer switching to `curl` stays
 **low**; a doc reader without a failed check is suppressed; one document unlocks
 one path; a redirect-heavy scan is caught without any 4xx; a search bot is not a

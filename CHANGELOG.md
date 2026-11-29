@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.9.3 — 2026-11-29
+
+### Fixed (found by the portfolio audit, with the measurements that falsified them)
+- **"0 flagged, at any level" was false.** The corpus measurement defines `fp_any` as *medium or higher*
+  (`tools/measure.py`), and the README rendered that as "any level"; the same file admits seven lines later
+  that `tool_switch` flags 50 of 300 benign sessions. The row now says: **0 at medium or higher, 51/360 score
+  `tool_switch`=2 at `low`** — an alert that never denies.
+- **The performance table claimed a parse time below the cost of `json.loads`.** The "parse" column
+  (0.10–0.11 s for 100,000 lines) is removed; a re-run on another host measured 7.9 s for the same analyse,
+  so the table is labelled as one machine, not a specification.
+- **A broken sentence in the paragraph that defines the tool's limits** (an unclosed backtick from an earlier
+  edit) rendered wrong on PyPI; repaired, and the real-traffic link is its own paragraph.
+- **`docs/REAL_TRAFFIC.md` cited `tests/test_signals_extra.py`, which does not exist.** It now cites files
+  that do, and `tests/test_docs_links.py` fails if any doc cites a missing test file.
+- `docs/FALSE_POSITIVES.md` said "the four" and listed five.
+
+Suite 190 → 192.
+
 ## 0.9.2 — 2026-11-29
 
 ### Fixed

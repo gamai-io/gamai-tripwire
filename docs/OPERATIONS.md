@@ -98,13 +98,18 @@ tool that can take a bank offline at 03:00.
 
 ## Measured performance
 
-After the linear-window fixes (0.3.0 + `gama-mandate` 0.44):
+After the linear-window fixes (0.3.0 + `gama-mandate` 0.44), measured on the author's host on
+2026-11-24 with `python3 tools/bench.py`. The earlier table carried a "parse" column of 0.10-0.11 s for
+100,000 lines, which is below what `json.loads` alone costs; it has been removed rather than explained.
 
-| workload | parse | analyse | peak RSS |
-|---|---|---|---|
-| 20,000 lines, 1 address, 1 path | 0.10 s | **0.27 s** | 49 MB |
-| 100,000 lines, 1 address, 1 path, **one** key | 0.11 s | **1.20 s** | 1.5 KB/row |
-| 300,000 lines, 10k sources, 300 paths | 1.6 s | **5.6 s** | 303 MB |
+| workload | analyse | peak RSS |
+|---|---|---|
+| 20,000 lines, 1 address, 1 path | **0.27 s** | 49 MB |
+| 100,000 lines, 1 address, 1 path, **one** key | **1.20 s** | 1.5 KB/row |
+| 300,000 lines, 10k sources, 300 paths | **5.6 s** | 303 MB |
+
+A re-run of the 100,000-line case on a different host (2026-11-29) measured **7.9 s**, so treat the table
+as one machine, not as a specification.
 
 Before the fix, the same 100k single-key case took **658 s** and returned zero
 findings (the old `key_probing` rescanned the window per row). The ops review

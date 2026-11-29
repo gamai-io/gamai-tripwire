@@ -77,7 +77,7 @@ python3 -m tripwire watch --log /var/log/nginx/access.log \
 | flagged high | 1 |
 | proven false positives | **0** |
 
-Manual labels for the four:
+Manual labels for the five:
 
 - `116.203.51.159`, `16.170.14.81`, `171.226.11.20` — `POST /wp-login.php` then
   `/wp-json/wp/v2/users?per_page=2`, with the user agent rotating between

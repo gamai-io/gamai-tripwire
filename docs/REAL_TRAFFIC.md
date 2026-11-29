@@ -50,4 +50,4 @@ carried an `X-Forwarded-For` from a peer that is **not** a trusted proxy; those 
 
 The numbers above are a dated observation and are not in `tools/reproduce_numbers.py`: the log is this
 server's, not the repository's. The rule weights and the corroboration logic behind them are tested in
-`tests/test_volume.py`, `tests/test_canary.py` and `tests/test_signals_extra.py`.
+`tests/test_volume.py`, `tests/test_canary.py`, `tests/test_detect.py` and `tests/test_xff.py`.
