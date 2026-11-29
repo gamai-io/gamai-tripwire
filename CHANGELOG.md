@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.9.2 — 2026-11-29
+
+### Fixed
+- **The client address behind a tunnel.** `cloudflared` proxies every request, so nginx logged
+  `127.0.0.1` for the whole site: one bucket of 6,669 requests, nineteen rules firing on it, and a deny
+  list that would have blocked the tunnel rather than the attacker. The combined parser now reads
+  `cf="…"` / `xff="…"` from the line suffix (`TRAILING_XFF`) and `--trusted-proxy` resolves the client;
+  an untrusted peer's header is ignored and counted in `xff_ignored`.
+
+### Added
+- `docs/REAL_TRAFFIC.md`: one day of this site's traffic (7,975 requests, 1,251 clients after XFF
+  resolution, 9 high / 4 medium / 1,238 low, one deny on credential-failure evidence) with an explicit
+  section on what real requests do and do not prove.
+- `tests/test_cdn_xff.py`: suffix parsing, trusted vs untrusted resolution, rightmost-untrusted hop.
+
+Suite 185 → 190.
+
 ## 0.9.1 — 2026-11-29
 
 - Adds `tests/test_stack_block.py`: the generated stack block in the README must keep its markers, all

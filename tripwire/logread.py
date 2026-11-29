@@ -28,6 +28,11 @@ COMBINED = re.compile(
     r'"(?P<request>[^"]*)" (?P<status>\d{3}) (?P<bytes>\d+|-) '
     r'"(?P<referer>[^"]*)" "(?P<ua>[^"]*)"')
 
+# A CDN or tunnel in front of nginx leaves the client address in a suffix rather than in the referer
+# field: cloudflared writes `cf="…" xff="…"`. Without reading it, every request looks like it came from
+# 127.0.0.1 — one bucket, and a deny list that would block the tunnel itself.
+TRAILING_XFF = re.compile(r'(?:xff|cf)="(?P<ip>[0-9a-fA-F:., ]{2,120})"')
+
 _MONTHS = {m: i for i, m in enumerate(
     ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"), start=1)}
@@ -172,8 +177,15 @@ def parse_combined(line: str) -> dict | None:
     user = match.group("user")
     ua = match.group("ua")
     referer = match.group("referer")
+    xff = ""
+    tail = line[match.end():]
+    if tail:
+        found = TRAILING_XFF.search(tail)
+        if found:
+            xff = found.group("ip").strip()
     return {
         "ts": ts, "ip": match.group("ip"), "ua": "" if ua == "-" else ua,
+        "xff": xff,
         "method": method or "GET", "path": path or "/",
         "status": _status(match.group("status")),
         "auth": "none" if user in ("-", "") else user,
