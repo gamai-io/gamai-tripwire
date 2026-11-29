@@ -1,4 +1,30 @@
 # Changelog
+## 0.9.0 — 2026-11-29
+
+### Added
+- **`data_volume`**: bytes per address in the window, flagged at 50 MB by default
+  (`TRIPWIRE_DATA_VOLUME_MB`). This is the signal three national agencies recommended in November 2026
+  (Switzerland's NCSC, Italy's CSIRT, the UK's NCSC) and the one gap the advisory mapping listed as
+  missing. It is a *behaviour* rule: 3–4 points, and it never denies alone, because a CDN or a corporate
+  NAT shares one address (`detect.deny_evidence` still requires identity evidence). The nginx/Apache
+  combined parser now carries `bytes` into the row.
+- **`watch --profile default|prod|strict`**: documented threshold presets. A profile fills only values you
+  left at their built-in default, so `--profile prod --min-level high` keeps `high`. `strict` lowers
+  `data_volume` to 20 MB, `--min-level` to `low`, `--deny-ttl` to 2 h and `--baseline-factor` to 2.0.
+  No profile enables `--deny-unsafe`; denying on volume alone stays an explicit choice.
+- **`tools/reproduce_numbers.py`**: regenerates the corpus claims on both seeds, checks `data_volume` in
+  both directions and exits non-zero on drift; `docs/REPRODUCIBLE.md` maps each published number to the
+  command behind it.
+- **`docs/HONEYTOKENS.md`**: the deployment checklist for the agencies' other recommendation — where to
+  plant decoys, how to verify a token without revealing it, and what not to do.
+- **`docs/ADVISORIES_2026-11.md`**: each recommendation from the three advisories mapped to the rule that
+  implements it, with the remaining gaps named.
+
+### Fixed
+- `tests/test_profiles.py` imported `sys` without using it; CI lint refused the build.
+
+Suite 171 → 182 tests.
+
 ## 0.8.16 — 2026-11-27
 
 ### Security
