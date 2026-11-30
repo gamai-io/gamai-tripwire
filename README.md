@@ -244,7 +244,7 @@ tripwire watch --log access.log --stream --window 600 --chunk 200000
 ```
 
 **A source-rotating flood is refused, not half-scored.** The deny list is validated by `nginx -t` in the test suite
-(`tests/test_nginx.py`). Rebuilds are reproducible: `docs/REPRODUCIBLE.md`.
+(`tests/test_nginx.py`). Rebuilds are reproducible: `docs/REPRODUCIBLE.md`, and the release workflow rebuilds each tag and compares the bytes with PyPI (`tools/verify_pypi.py`).
 
 `--max-sources`
 (default 200,000) is the point where a window cannot be scored honestly: the run

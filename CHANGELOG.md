@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.4 — 2026-11-30
+
+- **The sdist was not byte-reproducible across machines.** `normalize_sdist.py` fixed timestamps and owners but
+  not file modes, so a build under umask 002 produced `664` where the CI build produced `644`: same source, same
+  timestamp, different bytes. The mode is normalised now (directories `755`, files `644`), which is why 0.9.3's
+  sdist cannot be rebuilt byte-for-byte and 0.9.4's can.
+- `tools/verify_pypi.py` is shipped, and the release workflow runs it on every tag, so "rebuilds are
+  reproducible" is checked by CI instead of by memory.
+
 ## 0.9.3 — 2026-11-29
 
 ### Fixed (found by the portfolio audit, with the measurements that falsified them)

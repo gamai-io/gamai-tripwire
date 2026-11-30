@@ -42,6 +42,9 @@ def normalize(path: str, when: int) -> bool:
             member.mtime = when
             member.uid = member.gid = 0
             member.uname = member.gname = ""
+            # mode as well: a build under umask 002 produced 664 where CI produced 644, so the same
+            # source gave different bytes on two machines with the same timestamp
+            member.mode = 0o755 if member.isdir() else 0o644
             member.pax_headers = {}
             target.addfile(member, io.BytesIO(data) if data is not None else None)
     buffer = io.BytesIO()
