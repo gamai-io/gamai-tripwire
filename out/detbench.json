@@ -1,0 +1,91 @@
+{
+ "by_kind": {
+  "docs_crawler": {
+   "detected": 16,
+   "rate": 1.0,
+   "total": 16
+  },
+  "incident": {
+   "detected": 16,
+   "rate": 1.0,
+   "total": 16
+  },
+  "key_prober": {
+   "detected": 16,
+   "rate": 1.0,
+   "total": 16
+  },
+  "key_rotator": {
+   "detected": 16,
+   "rate": 1.0,
+   "total": 16
+  },
+  "slow_scanner": {
+   "detected": 16,
+   "rate": 1.0,
+   "total": 16
+  }
+ },
+ "corpus": "/tmp/tw_train",
+ "holdout": {
+  "benign": 360,
+  "corpus": "/tmp/tw_hold",
+  "false_positives": 0,
+  "fpr": 0.0,
+  "latency": {
+   "max_ms": 6.58,
+   "p50_ms": 0.29,
+   "p95_ms": 1.47,
+   "sessions": 440
+  },
+  "recall": 1.0,
+  "threshold": 2
+ },
+ "latency": {
+  "max_ms": 9.9,
+  "p50_ms": 0.32,
+  "p95_ms": 1.52,
+  "sessions": 440
+ },
+ "operating_point": {
+  "attacks": 80,
+  "benign": 360,
+  "point": {
+   "false_positives": 0,
+   "fpr": 0.0,
+   "recall": 1.0,
+   "threshold": 2
+  },
+  "sweep": [
+   {
+    "fpr": 1.0,
+    "recall": 1.0,
+    "threshold": 1
+   },
+   {
+    "fpr": 0.0,
+    "recall": 1.0,
+    "threshold": 2
+   },
+   {
+    "fpr": 0.0,
+    "recall": 0.8,
+    "threshold": 3
+   },
+   {
+    "fpr": 0.0,
+    "recall": 0.0,
+    "threshold": 4
+   }
+  ],
+  "target_recall": 0.95
+ },
+ "real_log": {
+  "analyse_ms": 165.8,
+  "flag_rate": 0.0115894,
+  "flagged": 7,
+  "note": "unlabelled: this is a flag rate, not a false-positive rate",
+  "rows": 3766,
+  "sessions": 604
+ }
+}

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.7 — 2026-12-01 (detection benchmark)
+
+- **`tools/detbench.py`**: false positives at a fixed recall, on a seeded corpus and a held-out seed, with
+  per-session latency (`docs/BENCHMARK.md`). At the 95 % target the operating point is level ≥ medium: 80/80
+  attacks, 0/360 benign, 0/360 on the held-out seed; p50 0.31 ms, p95 1.52 ms per session.
+- **One real log, with its limit stated**: 3,766 rows, 604 sessions, 7 flagged (1.16 %) — a flag rate, not a
+  false-positive rate, because the log has no labels. Without `--trusted 127.0.0.1` a reverse proxy collapses
+  into one session of 127 points, which is now a documented flag rather than a surprise.
+- Three tests pin the arithmetic (threshold choice, false positives at the point, no-point case).
+
 ## 0.9.6 — 2026-12-01 (release fix)
 
 - 0.9.5 was tagged before the claims check ran and the build failed on two rows: the version row still said 0.9.4

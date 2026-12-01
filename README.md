@@ -281,12 +281,19 @@ and what is deliberately missing are in
 python -m pytest -q tests/
 ```
 
-192 tests collected (2 need nginx; they skip where it is absent): the reported timeline scores **high** with all four decisive rules; a
+195 tests collected (2 need nginx; they skip where it is absent): the reported timeline scores **high** with all four decisive rules; a
 canary in the same log is **critical**; a developer switching to `curl` stays
 **low**; a doc reader without a failed check is suppressed; one document unlocks
 one path; a redirect-heavy scan is caught without any 4xx; a search bot is not a
 burst; loopback is never denied; volume evidence alone never denies; a log from
 yesterday is still analysed; combined and JSONL logs agree.
+
+## Detection benchmark
+
+`tools/detbench.py` reports false positives at a fixed recall, on a seeded corpus and a held-out seed, plus
+latency and one unlabelled real log (`docs/BENCHMARK.md`). At the 95 % recall target (level ≥ medium,
+`out/detbench.json`): **80/80 attacks, 0/360 benign, 0/360 on the held-out seed**, p50 **0.31 ms** per session;
+the real log flags **7 of 604 sessions (1.16 %)** and that is a flag rate, not a false-positive rate.
 
 ## What this is not
 
