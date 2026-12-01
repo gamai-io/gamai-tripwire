@@ -27,9 +27,9 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://gamai.io/tripwire.html"
-Repository = "https://github.com/gamai-io/tripwire"
-Issues = "https://github.com/gamai-io/tripwire/issues"
-Changelog = "https://github.com/gamai-io/tripwire/blob/main/CHANGELOG.md"
+Repository = "https://github.com/gamai-io/gamai-tripwire"
+Issues = "https://github.com/gamai-io/gamai-tripwire/issues"
+Changelog = "https://github.com/gamai-io/gamai-tripwire/blob/main/CHANGELOG.md"
 
 [project.scripts]
 tripwire = "tripwire.cli:main"

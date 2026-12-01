@@ -70,7 +70,7 @@ sees a permanent false positive from its own proxy, which is why the flag is in 
 ## Reproduce
 
 ```bash
-git clone https://github.com/gamai-io/tripwire && cd tripwire
+git clone https://github.com/gamai-io/gamai-tripwire && cd tripwire
 python3 tools/gen_corpus.py --out corpus --benign 360 --attack 80 --seed 20261125
 python3 tools/gen_corpus.py --out holdout --benign 360 --attack 80 --seed 20261201
 python3 tools/detbench.py --corpus corpus --holdout holdout --target-recall 0.95

@@ -25,7 +25,7 @@ otherwise.
 
 There is **no long-lived PyPI API token** for this project. GitHub mints a
 short-lived OIDC token for the tag build, PyPI verifies the publisher entry
-(`gamai-io/tripwire`, workflow `release.yml`), and the attestation is attached to
+(`gamai-io/gamai-tripwire`, workflow `release.yml`), and the attestation is attached to
 the file. Verify one with:
 
 ```bash
