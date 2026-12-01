@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.5 — 2026-12-01 (claims)
+
+- `docs/FALSE_POSITIVES.md` and `CLAIMS.md` said benign sessions flagged "at any level: 0/360". The measure tool
+  counts `benign_fp_rate_any` as *medium or higher* (`tools/measure.py:65`), and `README.md:217` already reported
+  51/360 at `low`. Both now say medium-or-higher 0/360 and low 51/360 (`tool_switch` alone).
+- README states the closest OWASP Agentic categories (ASI02, ASI10) and that no public benchmark exists for
+  log-side agent detection.
+
 ## 0.9.4 — 2026-11-30
 
 - **The sdist was not byte-reproducible across machines.** `normalize_sdist.py` fixed timestamps and owners but

@@ -38,7 +38,8 @@ that contains the whole session, so the result does not depend on when it runs.
 |---|---|
 | benign sessions | 360 |
 | benign flagged **high/critical** | **0** (0.0 %) |
-| benign flagged **at any level** | **0** (0.0 %) |
+| benign flagged **medium or higher** | **0** (0.0 %) |
+| benign flagged **at low** | **51** (14.2 %) — `tool_switch` alone, see `README.md` |
 | attack sessions | 80 |
 | attack flagged **high** | 64 (80 %) |
 | attack flagged **medium or higher** | **80 (100 %)** |

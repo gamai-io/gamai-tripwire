@@ -290,6 +290,11 @@ yesterday is still analysed; combined and JSONL logs agree.
 
 ## What this is not
 
+**Where this sits in the standards.** OWASP Agentic ASI02 (tool misuse) and ASI10 (rogue agents) are the
+closest categories; the detector works on access logs after the fact. No public benchmark exists for log-side
+agent detection that we could find, so the numbers here are ours and say so.
+
+
 - **Not a WAF and not inline.** It reads logs after the fact; blocking is the
   `--deny-map` file plus your edge.
 - **Not TLS-inspecting.** If the edge only logs `CONNECT`, there is nothing to
