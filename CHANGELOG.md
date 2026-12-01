@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.6 — 2026-12-01 (release fix)
+
+- 0.9.5 was tagged before the claims check ran and the build failed on two rows: the version row still said 0.9.4
+  and the renamed false-positive row no longer matched `tools/claims.py`. The same correction, with the row name
+  the checker reads, is this release.
+
 ## 0.9.5 — 2026-12-01 (claims)
 
 - `docs/FALSE_POSITIVES.md` and `CLAIMS.md` said benign sessions flagged "at any level: 0/360". The measure tool
