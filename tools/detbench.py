@@ -27,7 +27,7 @@ from tripwire import detect, logread  # noqa: E402
 LEVELS = {"low": 1, "medium": 2, "high": 3, "critical": 4}
 
 
-def score_session(rows: list[dict], window: int = 86400) -> tuple[int, float, int]:
+def score_session(rows: list[dict], window: int = 86400) -> tuple[int, float, int, list]:
     """(level, latency_ms, findings) for one session's rows."""
     start = time.perf_counter()
     result = detect.analyse(rows, now=max(float(r.get("ts") or 0) for r in rows) + 1, window=window)
@@ -36,7 +36,8 @@ def score_session(rows: list[dict], window: int = 86400) -> tuple[int, float, in
     if not sessions:
         return 0, elapsed, 0
     best = max(sessions.values(), key=lambda s: int(s.get("points") or 0))
-    return LEVELS.get(str(best.get("level") or "none"), 0), elapsed, len(best.get("findings") or [])
+    _rules = [f.get("rule") for f in (best.get("findings") or [])]
+    return LEVELS.get(str(best.get("level") or "none"), 0), elapsed, len(_rules), _rules
 
 
 def load_corpus(root: str) -> list[dict]:
@@ -49,9 +50,9 @@ def load_corpus(root: str) -> list[dict]:
         rows = logread.load(path)
         if not rows:
             continue
-        level, ms, findings = score_session(rows)
+        level, ms, findings, rules = score_session(rows)
         out.append({"label": item["label"], "kind": item.get("kind"),
-                    "level": level, "latency_ms": ms, "findings": findings,
+                    "level": level, "latency_ms": ms, "findings": findings, "rules": rules,
                     "requests": len(rows)})
     return out
 
@@ -129,8 +130,17 @@ def main() -> int:
                              "(repeatable); without it a reverse proxy looks like one huge session")
     parser.add_argument("--holdout", default=None,
                         help="a second corpus (different seed) to report the tuned threshold on")
+    parser.add_argument("--switch-mode", default="default", choices=("default", "cred", "graded", "off"),
+                        help="tool_switch variant: default | cred (only after a credential read) | off")
     parser.add_argument("--json", default=None)
     args = parser.parse_args()
+
+    if args.switch_mode == "cred":
+        os.environ["GAMA_SWITCH_CRED"] = "1"
+    elif args.switch_mode == "graded":
+        os.environ["GAMA_SWITCH_GRADED"] = "1"
+    elif args.switch_mode == "off":
+        os.environ["GAMA_SWITCH_OFF"] = "1"
 
     scored = load_corpus(args.corpus)
     op = operating_point(scored, args.target_recall)
@@ -138,8 +148,18 @@ def main() -> int:
     if point is None:
         print("no threshold reaches recall %.2f" % args.target_recall)
         return 1
+    def _rule_counts(items):
+        c = {}
+        for s in items:
+            for r in (s.get("rules") or []):
+                c[r] = c.get(r, 0) + 1
+        return dict(sorted(c.items(), key=lambda kv: -kv[1]))
+
     report = {"corpus": os.path.abspath(args.corpus), "operating_point": op,
-              "latency": latency(scored), "by_kind": by_kind(scored, point["threshold"])}
+              "latency": latency(scored), "by_kind": by_kind(scored, point["threshold"]),
+              "switch_mode": args.switch_mode,
+              "rule_counts": {"benign": _rule_counts([s for s in scored if s["label"] == "benign"]),
+                              "attack": _rule_counts([s for s in scored if s["label"] == "attack"])}}
     if args.holdout:
         held = load_corpus(args.holdout)
         held_attacks = [s for s in held if s["label"] == "attack"]
