@@ -31,7 +31,7 @@ that would have blocked the tunnel instead of the attacker. The real client addr
 combined format does not define:
 
 ```
-127.0.0.1 - - [29/Nov/2026:09:13:00 +0100] "GET / HTTP/1.1" 200 22268 "-" "Uptime-Kuma/1.23.17" cf="140.238.222.253" xff="140.238.222.253"
+127.0.0.1 - - [29/Nov/2026:09:13:00 +0100] "GET / HTTP/1.1" 200 22268 "-" "Uptime-Kuma/1.23.17" cf="203.0.113.10" xff="203.0.113.10"
 ```
 
 0.9.2 reads `xff="…"`/`cf="…"` from that suffix and `--trusted-proxy 127.0.0.1` resolves the client.
