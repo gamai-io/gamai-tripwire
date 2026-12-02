@@ -336,6 +336,59 @@ def analyse(rows: list[dict], registry: dict | None = None, window: int = 600,
             "user_agents": len({str(r.get("ua") or "") for r in items}),
         }
 
+    # AUTH_BURST_V1 (2026-12-03): path rotation defeated auth_failure_streak (it keys on (ip, path)).
+    # One address, 5+ rejections in 60 s across 2+ paths and 2+ auth values: behaviour only, never denies.
+    # Two-pointer over the sorted rejections, not a slice per row (that was O(n^2)).
+    _by_ip60 = defaultdict(list)
+    for r in in_window:
+        _by_ip60[str(r.get("ip") or "?")].append(r)
+    for _ip, _rows in _by_ip60.items():
+        _rej = sorted((float(r.get("ts") or 0), str(r.get("path") or ""), str(r.get("auth") or "none"))
+                      for r in _rows if int(r.get("status") or 0) in (401, 403))
+        if len(_rej) < 5:
+            continue
+        _pc, _ac, _left = defaultdict(int), defaultdict(int), 0
+        _hit = False
+        for _right, (_rts, _path, _auth) in enumerate(_rej):
+            _pc[_path] += 1
+            _ac[_auth] += 1
+            while _rts - _rej[_left][0] > 60:
+                _pts_, _pa_, _aa_ = _rej[_left]
+                _pc[_pa_] -= 1
+                if not _pc[_pa_]:
+                    del _pc[_pa_]
+                _ac[_aa_] -= 1
+                if not _ac[_aa_]:
+                    del _ac[_aa_]
+                _left += 1
+            if _right - _left + 1 >= 5 and len(_pc) >= 2 and len(_ac) >= 2:
+                _hit = True
+                break
+        if _hit:
+            _sess = base["sessions"].get(_ip)
+            if _sess is not None:
+                _sess["findings"].append({
+                    "rule": "auth_failure_burst", "points": 4,
+                    "detail": "5+ rejections on 2+ paths with 2+ credentials in 60s"})
+                _sess["points"] += 4
+                _sess["level"] = _level(_sess["points"])
+
+    # SLOW_SCAN_MULTIUA_V1 (2026-12-03): low_and_slow_scan requires a single UA, so one extra
+    # user-agent disabled it. Same shape, two UAs, 4xx share >= 50 %: 2 points.
+    for _ip, _rows in _by_ip60.items():
+        _paths4 = {str(r.get("path") or "") for r in _rows
+                   if int(r.get("status") or 0) in (400, 401, 403, 404, 405, 429)}
+        _uas = {str(r.get("ua") or "") for r in _rows}
+        _share = len(_paths4) / max(len({str(r.get("path") or "") for r in _rows}), 1)
+        if len(_paths4) >= 10 and len(_uas) >= 2 and _share >= 0.5:
+            _sess = base["sessions"].get(_ip)
+            if _sess is not None:
+                _sess["findings"].append({
+                    "rule": "slow_scan_multiua", "points": 2,
+                    "detail": "%d paths answering 4xx with %d user agents" % (len(_paths4), len(_uas))})
+                _sess["points"] += 2
+                _sess["level"] = _level(_sess["points"])
+
     # ONE_FINDING_PER_RULE_V1 (2026-12-03): the per-path loops appended the same rule once per path
     # (3 keys x 6 paths became 24 points and made a counting rule deny-eligible).
     for _sess in base["sessions"].values():

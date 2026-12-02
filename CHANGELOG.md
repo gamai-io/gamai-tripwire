@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **`auth_failure_burst`** (4, behaviour only) and **`slow_scan_multiua`** (2): the first defeats path
+  rotation of `auth_failure_streak`, the second is the case `low_and_slow_scan` throws away when a scanner
+  uses two UA strings. Corpus unchanged: 0/360 benign, 80/80 attacks, 64 high. Red-team cases: 30 x 4xx with
+  two UAs now scores medium 4 (was low 2).
 - **`param_burst`**: 200+ requests to the same path in 120 s scores 3. The volume rules counted distinct
   paths, so enumerating one endpoint scored zero (red-team finding, 2026-12-03). 0/360 benign, attacks
   unchanged at 80/80 and 64 high.

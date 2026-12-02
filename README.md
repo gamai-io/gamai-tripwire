@@ -183,6 +183,8 @@ tailing, `--now <epoch>` for a fixed cut-off. An empty or unparsable file exits
 | `key_across_addresses` | 3–6 | one credential from 3+ addresses **and** 5+ rejected requests (6 when 6+ addresses or 20+ rejections) |
 | `key_probing` | 4 | 3+ distinct auth values (or none) on one path within 60 s |
 | `auth_failure_streak` | 4 | 5+ rejected credentials on one endpoint within 60 s |
+| `auth_failure_burst` | 4 | 5+ rejections in 60 s across 2+ paths **and** 2+ credentials (defeats path rotation) |
+| `slow_scan_multiua` | 2 | 10+ 4xx paths with 2+ user agents and a 4xx share >= 50 % |
 | `spec_derived_novel_path` | 3 | first request to a path right after a spec fetch (needs two 401/403/404 in the session) |
 | `docs_link_follow` | 3 | request whose Referer is an API/spec document (needs two 401/403/404 in the session) |
 | `read_after_submit` | 2 | repeated GETs refused by submit-only endpoints |
