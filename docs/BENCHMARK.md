@@ -38,6 +38,14 @@ python3 tools/detbench.py --corpus corpus --holdout holdout --target-recall 0.95
 At the 95 % recall target the operating point is **level ≥ medium**: 80/80 attacks, 0/360 benign, and on the
 held-out corpus (threshold fixed) **100 % recall, 0/360 benign flagged**.
 
+**The baseline that has to be beaten, stated in the same place.** A one-line rule — "if the session
+contains a `401`, call it an attack" — scores **0/360 benign flagged and 64/80 attacks detected** on this
+corpus. Our system scores **0/360 and 80/80** at the same operating point, and **64/80** at `high`.
+So the measured value of the 14 rules over that baseline is the **16 attacks that never produce a 401**
+(20 % of the corpus) and the severity ordering, not the 0/360 — which the baseline gets for free because
+no benign session in this corpus contains a rejection. Any future corpus must keep that row honest: if the
+gap over `any-401` disappears, the headline is a status code, not detection.
+
 Latency per session: **p50 0.31 ms, p95 1.52 ms, max 2.71 ms** over 440 sessions.
 
 ### One real log, unlabelled

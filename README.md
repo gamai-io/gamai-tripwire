@@ -219,6 +219,7 @@ python3 tools/measure.py --corpus corpus
 | 360 benign sessions (adds a service that shares one **working** key across 4 egress addresses) | **0 at medium or higher**; 51/360 score `tool_switch`=2 at `low` (alert, never deny) |
 | 80 attack sessions (adds a key rotated across 8 addresses) | **64 high**, **80 medium or higher** |
 | **held-out corpus**, different seed (771122), same 360/80 split | **0 at medium or higher**, **64 high**, **80 medium+** — identical to the tuning seed |
+| **baseline: "any 401 in the session"** (one line, no rules) | **0/360 benign**, **64/80 attacks** — see `docs/BENCHMARK.md`; the 14 rules add the 16 attacks that never produce a 401 |
 | this server's nginx log (snapshot 2026-11-24): 4,048 requests, 238 sources | 5 flagged ≥ medium, **0 proven false positives**, 3 confirmed WordPress probing + a 770-path scanner that answers only 301 |
 | 100,000 requests from one address on one path, one key | **1.20 s** analyse on the 2026-11-24 host (658 s before the fix); a 2026-11-29 re-run on a different box measured 7.9 s — the number depends on the machine, and the command is `python3 tools/bench.py` |
 
