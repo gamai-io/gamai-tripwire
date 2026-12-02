@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.8 — 2026-12-03 (metadata only)
+
+- PyPI project links now include the writing (dev.to) and X, so a reader who lands on the package page can
+  find the rest without a search. No code change; the detector and its numbers are identical to 0.9.7.
+
 ## 0.9.7 — 2026-12-01 (detection benchmark)
 
 - **`tools/detbench.py`**: false positives at a fixed recall, on a seeded corpus and a held-out seed, with
