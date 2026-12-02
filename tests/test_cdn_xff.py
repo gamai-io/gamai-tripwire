@@ -11,13 +11,13 @@ import unittest
 from tripwire import logread
 
 LINE = ('127.0.0.1 - - [29/Nov/2026:09:13:00 +0100] "GET /x HTTP/1.1" 200 10 "-" "Mozilla/5.0" '
-        'cf="140.238.222.253" xff="140.238.222.253"')
+        'cf="203.0.113.10" xff="203.0.113.10"')
 
 
 class Suffix(unittest.TestCase):
     def test_the_suffix_is_parsed(self):
         row = logread.parse_combined(LINE)
-        self.assertEqual(row["xff"], "140.238.222.253")
+        self.assertEqual(row["xff"], "203.0.113.10")
         self.assertEqual(row["ip"], "127.0.0.1")
 
     def test_a_line_without_the_suffix_has_an_empty_xff(self):
@@ -26,13 +26,13 @@ class Suffix(unittest.TestCase):
 
     def test_a_trusted_tunnel_is_resolved_to_the_client(self):
         row = logread.resolve_client(logread.parse_combined(LINE), ["127.0.0.1"])
-        self.assertEqual(row["ip"], "140.238.222.253")
+        self.assertEqual(row["ip"], "203.0.113.10")
         self.assertEqual(row["peer"], "127.0.0.1")
 
     def test_an_untrusted_peer_keeps_its_own_address_and_the_spoof_is_recorded(self):
         row = logread.resolve_client(logread.parse_combined(LINE), [])
         self.assertEqual(row["ip"], "127.0.0.1")
-        self.assertEqual(row["xff_ignored"], "140.238.222.253")
+        self.assertEqual(row["xff_ignored"], "203.0.113.10")
 
     def test_a_chain_resolves_to_the_first_untrusted_hop_from_the_right(self):
         line = ('127.0.0.1 - - [29/Nov/2026:09:13:00 +0100] "GET / HTTP/1.1" 200 5 "-" "curl/8" '
