@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **`param_burst`**: 200+ requests to the same path in 120 s scores 3. The volume rules counted distinct
+  paths, so enumerating one endpoint scored zero (red-team finding, 2026-12-03). 0/360 benign, attacks
+  unchanged at 80/80 and 64 high.
 - **Corroboration is now the default for both document rules.** `docs_link_follow` and
   `spec_derived_novel_path` count only when the same session produces **two** 401/403/404 (one is an expired key, two is a probe). Measured on the
   documented corpus (360 benign / 80 attacks, seed 20261125): benign firings of the two rules go 140 -> 0 and

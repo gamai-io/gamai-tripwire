@@ -188,6 +188,7 @@ tailing, `--now <epoch>` for a fixed cut-off. An empty or unparsable file exits
 | `read_after_submit` | 2 | repeated GETs refused by submit-only endpoints |
 | `ua_flip` | 2 | same address claims desktop and mobile within 5 min |
 | `path_burst` | 3 | 40+ distinct paths in 60 s, whatever the status (search bots excluded) |
+| `param_burst` | 3 | 200+ requests to the **same** path in 120 s (catches `?id=1..500` enumeration) |
 | `wide_probe` | 2 | 25+ distinct paths answering 4xx |
 | `tool_switch` | 2 | browser then curl/wget/httpx from one address within 15 min |
 | `low_and_slow_scan` | 2 | 10+ paths answering 4xx with a single UA |
