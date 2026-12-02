@@ -245,7 +245,9 @@ below). Measured on 2026-11-26, 100,000 rows / 200 sources inside a 600 s window
 
 Memory is bounded by **rows in the window** (roughly 1.5 KB each), not by the file or the source
 count: 100,000 rows measured **148.7 MB with one source** and **146.6 MB with 200 sources** - the source
-count barely moves it. That is why `--max-sources` and chunked streaming exist.
+count barely moves it. The extreme case is measured too: **500,000 rows, each a distinct source, is 1.1 GB
+peak RSS and 27 s analyse** - which is exactly why `--max-sources` (default 200,000) refuses the window
+instead of half-scoring it, and why chunked streaming exists.
 
 ```bash
 tripwire watch --log access.log --stream --window 600 --chunk 200000

@@ -19,9 +19,15 @@ from tripwire import detect, logread  # noqa: E402
 LEVELS = {"low": 0, "medium": 1, "high": 2, "critical": 3}
 
 
-def run_session(rows: list[dict], registry: dict) -> dict:
+def run_session(rows: list[dict], registry: dict, window: int = 10 ** 9) -> dict:
+    """Score one labelled session.
+
+    `window` defaults to an effectively unbounded value: a corpus file *is* one session, so cutting it at
+    600 s would score only its tail. Production defaults to 600 s, and `--window 600` reproduces that;
+    the corpus numbers are identical either way because every session here is shorter than 10 minutes.
+    """
     now = max(float(r.get("ts") or 0) for r in rows) + 1
-    res = detect.analyse(rows, registry, window=10 ** 9, now=now)
+    res = detect.analyse(rows, registry, window=window, now=now)
     session = res["sessions"].get(str(rows[0].get("ip"))) or {
         "level": "low", "points": 0, "findings": []}
     return {"level": session["level"], "points": session["points"],
@@ -37,6 +43,8 @@ def main() -> int:
     ap.add_argument("--corpus", default="corpus")
     ap.add_argument("--json", default=None)
     ap.add_argument("--verbose", action="store_true")
+    ap.add_argument("--window", type=int, default=10 ** 9,
+                    help="analysis window in seconds (production default is 600; corpus sessions fit)")
     args = ap.parse_args()
 
     manifest = json.load(open(os.path.join(args.corpus, "manifest.json"),
@@ -48,7 +56,7 @@ def main() -> int:
         rows = logread.load(item["file"], "jsonl")
         if not rows:
             continue
-        outcome = run_session(rows, registry)
+        outcome = run_session(rows, registry, window=args.window)
         outcome.update({"label": item["label"], "kind": item["kind"],
                         "file": item["file"]})
         results.append(outcome)

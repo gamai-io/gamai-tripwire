@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **`tools/measure.py --window`**: the corpus was scored with an unbounded window while production defaults
+  to 600 s. Measured both: **identical** (0/360, 80/80, 64 high), because every corpus session is shorter
+  than ten minutes. BENCHMARK.md now states the window and the one case it would hide (a scan paced over
+  hours).
+- **Python 3.9 measured**, not assumed: 206 passed, 2 skipped in `python:3.9-slim` (the two skips are the
+  nginx tests, same as on 3.12).
 - **The address is not a label.** `tools/pool_swap.py` merges the benign and attack pools into one /24
   (64 addresses carry both labels) and the corpus scores **exactly** the same: 0/360, 64 high, 80/80. The
   run is a check in `tools/reproduce_numbers.py`, so a future change that keys on the address fails loudly.

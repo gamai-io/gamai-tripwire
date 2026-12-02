@@ -69,6 +69,27 @@ Without `--trusted 127.0.0.1` the same log collapses into **one** session of 127
 sessions, 3 flagged): a reverse proxy hides every client behind one address. A deployment that forgets this
 sees a permanent false positive from its own proxy, which is why the flag is in the tool and not in a footnote.
 
+## The window: corpus sessions vs a production run
+
+`tools/measure.py` scores each labelled file as one session, unbounded. That is the right unit for a corpus
+(a file is a session) but it is not what a deployment does: `tripwire watch` defaults to `--window 600`.
+The difference matters in principle - a scanner walking 1 path every 2 minutes is 10 points in a day-long
+window and 0 in a 10-minute one - so it is measured rather than argued:
+
+```bash
+python3 tools/measure.py --corpus corpus --window 600
+```
+
+| window | benign >= medium | attacks >= medium | attacks high |
+|---|---|---|---|
+| unbounded (session) | 0 / 360 | 80 / 80 | 64 / 80 |
+| **600 s (production default)** | **0 / 360** | **80 / 80** | **64 / 80** |
+
+Identical, because every session in this corpus is shorter than ten minutes: the longest attack sequence is
+about 5 minutes and the slowest benign client spreads 60 calls over 2 minutes. The case where the window
+changes the verdict - a scan paced over hours - is **not** in this corpus, and `low_and_slow_scan` is the
+rule that would miss it in production while catching it here.
+
 ## The address is not a label
 
 The tuning corpus keeps benign sessions in `203.0.113.0/24` and attacks in `198.51.100.0/24`. That is a

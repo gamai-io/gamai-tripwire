@@ -46,6 +46,20 @@ strict check for releases built with the command above.
   published with a PyPI token have **no** attestation; only a trusted-publishing workflow produces one.
 - A different Python version can still change the bytes; the pin and the documented command are the contract.
 
+## Python 3.9
+
+`requires-python = ">=3.9"` used to be an unverified claim (the CI runs 3.12). Measured 2026-12-03 in
+`python:3.9-slim`, with the sibling `gama-mandate` on `PYTHONPATH`:
+
+```bash
+docker run --rm -v $PWD:/src:ro -v /path/to/gama-mandate:/mrepo:ro python:3.9-slim \
+  sh -c "cp -r /src /work && cd /work && PYTHONPATH=/work:/mrepo python -m pytest -q"
+# 206 passed, 2 skipped
+```
+
+The two skips are the nginx-gated tests, the same two that skip on 3.12. The remaining difference from 208
+on 3.12 is the interpreter, not a skipped feature.
+
 ## Every published number, and the command behind it
 
 A number with no command is a slogan. `tools/reproduce_numbers.py` regenerates the corpus claims, checks
