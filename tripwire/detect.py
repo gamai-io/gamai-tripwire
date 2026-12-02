@@ -336,6 +336,18 @@ def analyse(rows: list[dict], registry: dict | None = None, window: int = 600,
             "user_agents": len({str(r.get("ua") or "") for r in items}),
         }
 
+    # ONE_FINDING_PER_RULE_V1 (2026-12-03): the per-path loops appended the same rule once per path
+    # (3 keys x 6 paths became 24 points and made a counting rule deny-eligible).
+    for _sess in base["sessions"].values():
+        _by_rule = {}
+        for _f in _sess.get("findings") or []:
+            _prev = _by_rule.get(_f["rule"])
+            if _prev is None or int(_f.get("points") or 0) > int(_prev.get("points") or 0):
+                _by_rule[_f["rule"]] = _f
+        _sess["findings"] = list(_by_rule.values())
+        _sess["points"] = sum(int(_f.get("points") or 0) for _f in _sess["findings"])
+        _sess["level"] = _level(max(0, _sess["points"]), _sess["level"] == "critical")
+
     return {"window_s": window, "sources": base["sources"], "evidence": evidence,
             "rows_in_window": len(in_window), "invalid_rows": invalid,
             "xff_ignored": sum(1 for r in rows if r.get("xff_ignored")),
