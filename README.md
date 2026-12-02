@@ -183,8 +183,8 @@ tailing, `--now <epoch>` for a fixed cut-off. An empty or unparsable file exits
 | `key_across_addresses` | 3–6 | one credential from 3+ addresses **and** 5+ rejected requests (6 when 6+ addresses or 20+ rejections) |
 | `key_probing` | 4 | 3+ distinct auth values (or none) on one path within 60 s |
 | `auth_failure_streak` | 4 | 5+ rejected credentials on one endpoint within 60 s |
-| `spec_derived_novel_path` | 3 | first request to a path right after a spec fetch (needs a 401/403/404 in the session) |
-| `docs_link_follow` | 3 | request whose Referer is an API/spec document (needs a 401/403/404 in the session) |
+| `spec_derived_novel_path` | 3 | first request to a path right after a spec fetch (needs two 401/403/404 in the session) |
+| `docs_link_follow` | 3 | request whose Referer is an API/spec document (needs two 401/403/404 in the session) |
 | `read_after_submit` | 2 | repeated GETs refused by submit-only endpoints |
 | `ua_flip` | 2 | same address claims desktop and mobile within 5 min |
 | `path_burst` | 3 | 40+ distinct paths in 60 s, whatever the status (search bots excluded) |
@@ -194,9 +194,9 @@ tailing, `--now <epoch>` for a fixed cut-off. An empty or unparsable file exits
 | `velocity` | 1 | 15+ distinct paths in one minute |
 
 Levels: `critical` (canary), `high` (>=6), `medium` (>=3), else `low`.
-`spec_derived_novel_path` and `docs_link_follow` count only when the same address produced a
-`401`, `403` or `404` in the window. Without one, a document referer is a developer reading the docs
-(140 of 360 benign sessions in our corpus); with one it is a probe. `GAMA_DOCS_MODE` /
+`spec_derived_novel_path` and `docs_link_follow` count only when the same address produced **two** `401`/`403`/`404` in the window. One rejection is a
+key that expired while the developer was reading the docs (the most common benign case); two is a probe.
+140 of 360 benign sessions in our corpus read the docs, and none of them produces two rejections. `GAMA_DOCS_MODE` /
 `GAMA_SPEC_MODE` (`legacy`) reproduce the pre-2026-12-03 behaviour for corpus comparisons.
 
 Replay the reported sequence and watch the score grow request by request:

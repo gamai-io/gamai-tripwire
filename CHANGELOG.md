@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **Corroboration is now the default for both document rules.** `docs_link_follow` and
-  `spec_derived_novel_path` count only when the same session also produced a 401/403/404. Measured on the
+  `spec_derived_novel_path` count only when the same session produces **two** 401/403/404 (one is an expired key, two is a probe). Measured on the
   documented corpus (360 benign / 80 attacks, seed 20261125): benign firings of the two rules go 140 -> 0 and
   88 -> 0, attack firings stay 32 and 32, recall@95 % stays 100 %, medium-or-higher false positives stay 0/360,
   and high-level recall stays 64/80. Turning the rules off instead of conditioning them costs 20 points of

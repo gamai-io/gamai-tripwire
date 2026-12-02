@@ -63,7 +63,8 @@ class Corroboration(unittest.TestCase):
 
     def test_the_same_shape_with_a_failed_check_counts(self) -> None:
         rows = [row(NOW - 100, "/docs/api.md"),
-                row(NOW - 90, "/api/v1/transactions", 401, referer="/docs/api.md")]
+                row(NOW - 95, "/api/v1/transactions", 401, referer="/docs/api.md"),
+                row(NOW - 90, "/api/v1/transactions", 403, referer="/docs/api.md")]
         res = detect.analyse(rows, now=NOW)
         session = res["sessions"]["81.2.3.4"]
         self.assertGreaterEqual(session["points"], 6)

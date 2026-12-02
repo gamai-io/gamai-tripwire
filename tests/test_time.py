@@ -32,8 +32,9 @@ class HistoricalLogs(unittest.TestCase):
             with open(path, "w") as fh:
                 fh.write(LINE)
                 fh.write(second)
+                fh.write(second.replace("00:00:32", "00:00:33").replace(" 401 ", " 403 "))
             res = detect.watch(path, window=600)
-            self.assertEqual(res["rows"], 2)
+            self.assertEqual(res["rows"], 3)
             self.assertGreaterEqual(res["sessions"]["203.0.113.9"]["points"], 3)
 
     def test_wall_clock_still_works_when_asked_for(self) -> None:

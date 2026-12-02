@@ -41,7 +41,8 @@ class DocsCorroboration(unittest.TestCase):
 
     def test_docs_referer_with_rejection_fires(self):
         rows = [row(NOW - 30, "/docs/api.md", 200),
-                row(NOW - 20, "/api/v1/invoices", 401, "/docs/api.md")]
+                row(NOW - 25, "/api/v1/invoices", 401, "/docs/api.md"),
+                row(NOW - 20, "/api/v1/invoices", 403, "/docs/api.md")]
         self.assertIn("docs_link_follow", rules(rows))
 
     def test_legacy_mode_restores_unconditional_rule(self):

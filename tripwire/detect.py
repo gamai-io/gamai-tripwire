@@ -231,7 +231,9 @@ def analyse(rows: list[dict], registry: dict | None = None, window: int = 600,
         if session is not None:
             if _spec_mode in ("corr", "off"):
                 _ip_rows = by_ip.get(str(item["ip"]), [])
-                _weak = any(int(r.get("status") or 0) in (401, 403, 404) for r in _ip_rows)
+                # CORR_PRECEDES_V1: a rejection before the derived request, not merely somewhere in the window
+                # CORR_V2: two rejections in the window, same rule as docs_link_follow
+                _weak = sum(1 for r in _ip_rows if int(r.get("status") or 0) in (401, 403, 404)) >= 2
                 if _spec_mode == "off" or not _weak:
                     continue
             session["findings"].append({
@@ -311,10 +313,12 @@ def analyse(rows: list[dict], registry: dict | None = None, window: int = 600,
             session["points"] += 10
             session["level"] = "critical"
 
+    # WEIGHTS_OFF_V1 (2026-12-03): the weight now lives in mandate.agentwatch (2 by default), so a variant
+    # (graded 1/3, cred 0/3, legacy 3) is no longer rewritten here. The dict is kept for older callers.
     for session in base["sessions"].values():
         for finding in session["findings"]:
             want = WEIGHTS.get(finding["rule"])
-            if want is not None and finding["points"] != want:
+            if want is not None and finding["points"] == 3 and os.environ.get("GAMA_SWITCH_LEGACY") == "1":
                 session["points"] += want - finding["points"]
                 finding["points"] = want
         session["level"] = _level(max(0, session["points"]),
