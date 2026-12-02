@@ -132,9 +132,13 @@ def main() -> int:
                         help="a second corpus (different seed) to report the tuned threshold on")
     parser.add_argument("--switch-mode", default="default", choices=("default", "cred", "graded", "off"),
                         help="tool_switch variant: default | cred (only after a credential read) | off")
+    parser.add_argument("--docs-mode", default="default", choices=("default", "weak", "corr", "off"),
+                        help="docs_link_follow variant: default | weak (1 pt) | corr (only with 401/403/404) | off")
     parser.add_argument("--json", default=None)
     args = parser.parse_args()
 
+    if args.docs_mode != "default":
+        os.environ["GAMA_DOCS_MODE"] = args.docs_mode
     if args.switch_mode == "cred":
         os.environ["GAMA_SWITCH_CRED"] = "1"
     elif args.switch_mode == "graded":
@@ -157,7 +161,7 @@ def main() -> int:
 
     report = {"corpus": os.path.abspath(args.corpus), "operating_point": op,
               "latency": latency(scored), "by_kind": by_kind(scored, point["threshold"]),
-              "switch_mode": args.switch_mode,
+              "switch_mode": args.switch_mode, "docs_mode": args.docs_mode,
               "rule_counts": {"benign": _rule_counts([s for s in scored if s["label"] == "benign"]),
                               "attack": _rule_counts([s for s in scored if s["label"] == "attack"])}}
     if args.holdout:
