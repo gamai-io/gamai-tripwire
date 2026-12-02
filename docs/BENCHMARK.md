@@ -106,7 +106,7 @@ attack session**, and a key rotated across 8 addresses is still rotated across 8
 | **shared pool** | **0 / 360** | **64 / 80** | **80 / 80** |
 
 Identical. The detector is not reading the address range - if it were, this table would collapse. The
-shared-pool run is part of `tools/reproduce_numbers.py` (10 checks), so it fails loudly if a future change
+shared-pool run is part of `tools/reproduce_numbers.py` (13 checks), so it fails loudly if a future change
 starts keying on the address.
 
 One honest limit of the shared pool: `deny_list` refuses to write a line for a documentation address

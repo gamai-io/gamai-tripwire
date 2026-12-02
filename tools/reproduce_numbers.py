@@ -68,6 +68,23 @@ def shared_pool_numbers() -> dict:
                 "medium_plus": report.get("attack_detected_any")}
 
 
+def production_window_numbers() -> dict:
+    """The same corpus scored at the window a deployment actually uses (`--window 600`)."""
+    with tempfile.TemporaryDirectory() as td:
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "gen_corpus.py"),
+                        "--out", td, "--benign", "360", "--attack", "80",
+                        "--seed", "20261125"], check=True, capture_output=True)
+        done = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "measure.py"),
+                               "--corpus", td, "--window", "600"],
+                              cwd=ROOT, capture_output=True, text=True)
+        if done.returncode != 0:
+            raise SystemExit("window-600 measure failed: %s" % (done.stderr or done.stdout)[:300])
+        report = json.loads(done.stdout)
+        return {"benign_flagged": report.get("benign_high_or_critical"),
+                "medium_plus": report.get("attack_detected_any"),
+                "high": report.get("attack_detected_high")}
+
+
 def volume_rule() -> dict:
     """Two synthetic addresses, one over the limit, one under."""
     import time
@@ -97,6 +114,7 @@ def main() -> int:
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
     result = {"corpus": corpus_numbers(), "shared_pool": shared_pool_numbers(),
+              "window600": production_window_numbers(),
               "volume": volume_rule(), "tests": test_count()}
     tuning, held = result["corpus"]["tuning"], result["corpus"]["heldout"]
     checks = [
@@ -110,6 +128,9 @@ def main() -> int:
         ("benign flagged, shared address pool", result["shared_pool"]["benign_flagged"], 0),
         ("attacks high, shared address pool", result["shared_pool"]["high"], 64),
         ("attacks medium+, shared address pool", result["shared_pool"]["medium_plus"], 80),
+        ("benign flagged, production window 600 s", result["window600"]["benign_flagged"], 0),
+        ("attacks high, production window 600 s", result["window600"]["high"], 64),
+        ("attacks medium+, production window 600 s", result["window600"]["medium_plus"], 80),
     ]
     problems = [name for name, got, want in checks if got != want]
     if args.json:

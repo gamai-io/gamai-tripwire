@@ -67,14 +67,20 @@ the data-volume rule in both directions, and prints a table; it exits non-zero i
 
 ```bash
 python3 tools/reproduce_numbers.py
-# benign flagged, tuning seed     0     (expected 0)
-# benign flagged, held-out seed   0     (expected 0)
-# attacks high, tuning seed       64    (expected 64)
-# attacks high, held-out seed     64    (expected 64)
-# attacks medium+, held-out       80    (expected 80)
-# data_volume flags 80 MB         True
-# data_volume ignores 10 MB       False
-# 7 checks, 0 drifted
+# benign flagged, tuning seed                  0     (expected 0)
+# benign flagged, held-out seed                0     (expected 0)
+# attacks high, tuning seed                    64    (expected 64)
+# attacks high, held-out seed                  64    (expected 64)
+# attacks medium+, held-out seed               80    (expected 80)
+# data_volume flags an 80 MB transfer          True
+# data_volume ignores a 10 MB transfer         False
+# benign flagged, shared address pool          0     (benign and attack on one /24)
+# attacks high, shared address pool            64
+# attacks medium+, shared address pool         80
+# benign flagged, production window 600 s      0
+# attacks high, production window 600 s        64
+# attacks medium+, production window 600 s     80
+# 13 checks, 0 drifted
 ```
 
 | claim | command |
