@@ -223,9 +223,17 @@ def analyse(rows: list[dict], registry: dict | None = None, window: int = 600,
             canary_hits.append({"ip": row.get("ip"), "ts": row.get("ts"),
                                 "path": row.get("path"), "canary": hit.get("id")})
 
+    # SPEC_CORR_V1 (2026-12-03): same treatment as docs_link_follow - a new path derived from a document
+    # counts only when the address also produced a 401/403/404. GAMA_SPEC_MODE=legacy keeps the old behaviour.
+    _spec_mode = (os.environ.get("GAMA_SPEC_MODE") or "corr").lower()
     for item in spec_derived_paths(in_window):
         session = base["sessions"].get(item["ip"])
         if session is not None:
+            if _spec_mode in ("corr", "off"):
+                _ip_rows = by_ip.get(str(item["ip"]), [])
+                _weak = any(int(r.get("status") or 0) in (401, 403, 404) for r in _ip_rows)
+                if _spec_mode == "off" or not _weak:
+                    continue
             session["findings"].append({
                 "rule": "spec_derived_novel_path", "points": 3,
                 "detail": "first request to %s %.1fs after an API document"

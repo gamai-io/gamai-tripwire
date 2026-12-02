@@ -39,7 +39,8 @@ that contains the whole session, so the result does not depend on when it runs.
 | benign sessions | 360 |
 | benign flagged **high/critical** | **0** (0.0 %) |
 | benign flagged **medium or higher** | **0** (0.0 %) |
-| benign flagged **at low** | **51** (14.2 %) — `tool_switch` alone, see `README.md` |
+| benign flagged **at low** | **51** (14.2 %) — `tool_switch` alone. Since the 2026-12-03 change the two
+document rules count only with a 401/403/404 in the same session, so they no longer contribute here. |
 | attack sessions | 80 |
 | attack flagged **high** | 64 (80 %) |
 | attack flagged **medium or higher** | **80 (100 %)** |
