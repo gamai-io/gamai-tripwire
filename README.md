@@ -319,3 +319,13 @@ agent detection that we could find, so the numbers here are ours and say so.
 MIT. Part of the gamAI control set: `gama-mandate` (signed approval of an
 effect), `gamai-guard` (prompt-injection), `gamai-trust` (claim vs evidence),
 `gamai-plugins` (policy/sandbox), `crossnode-bench` (false success).
+
+## Links
+
+- Site — https://gamai.io
+- GitHub — https://github.com/gamai-io
+- Models and datasets — https://huggingface.co/BH-Language-AI
+- Writing — https://dev.to/renatoschustdot
+- X — https://x.com/gamai_io
+- LinkedIn — https://www.linkedin.com/company/gamai-io/
+- PyPI — https://pypi.org/project/gamai-tripwire/
