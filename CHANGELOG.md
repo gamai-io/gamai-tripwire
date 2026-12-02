@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **The address is not a label.** `tools/pool_swap.py` merges the benign and attack pools into one /24
+  (64 addresses carry both labels) and the corpus scores **exactly** the same: 0/360, 64 high, 80/80. The
+  run is a check in `tools/reproduce_numbers.py`, so a future change that keys on the address fails loudly.
+- **The deny path has a positive test.** `tests/test_deny_path.py` asserts that a high attack at a public
+  address produces `deny 45.77.12.9;`, that a benign client at the same address produces nothing, and that
+  a documentation address is never written. Before this, `deny_list` was only covered with a hand-built dict.
 - **`distributed_path_probe`** (3, 6 if wide): one path rejected from 3+ addresses with 2+ distinct
   credentials. `key_across_addresses` needs the *same* key, so one key per address scored zero. The
   two-credential clause keeps a single dead key sprayed from several offices out of it.

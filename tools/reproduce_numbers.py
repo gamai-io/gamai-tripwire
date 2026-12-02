@@ -46,6 +46,28 @@ def corpus_numbers() -> dict:
     return out
 
 
+def shared_pool_numbers() -> dict:
+    """Merge the benign and attack address pools and re-measure.
+
+    If the detector were reading the address range rather than the behaviour, this run would collapse.
+    It is the cheapest available answer to "your corpus is linearly separable by IP".
+    """
+    with tempfile.TemporaryDirectory() as td, tempfile.TemporaryDirectory() as sd:
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "gen_corpus.py"),
+                        "--out", td, "--benign", "360", "--attack", "80",
+                        "--seed", "20261125"], check=True, capture_output=True)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "pool_swap.py"),
+                        "--corpus", td, "--out", sd], check=True, capture_output=True)
+        done = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "measure.py"),
+                               "--corpus", sd], cwd=ROOT, capture_output=True, text=True)
+        if done.returncode != 0:
+            raise SystemExit("shared-pool measure failed: %s" % (done.stderr or done.stdout)[:300])
+        report = json.loads(done.stdout)
+        return {"benign_flagged": report.get("benign_high_or_critical"),
+                "high": report.get("attack_detected_high"),
+                "medium_plus": report.get("attack_detected_any")}
+
+
 def volume_rule() -> dict:
     """Two synthetic addresses, one over the limit, one under."""
     import time
@@ -74,7 +96,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
-    result = {"corpus": corpus_numbers(), "volume": volume_rule(), "tests": test_count()}
+    result = {"corpus": corpus_numbers(), "shared_pool": shared_pool_numbers(),
+              "volume": volume_rule(), "tests": test_count()}
     tuning, held = result["corpus"]["tuning"], result["corpus"]["heldout"]
     checks = [
         ("benign flagged, tuning seed", tuning["benign_flagged"], 0),
@@ -84,6 +107,9 @@ def main() -> int:
         ("attacks medium+, held-out seed", held["medium_plus"], 80),
         ("data_volume flags an 80 MB transfer", result["volume"]["over_limit_flagged"], True),
         ("data_volume ignores a 10 MB transfer", result["volume"]["under_limit_flagged"], False),
+        ("benign flagged, shared address pool", result["shared_pool"]["benign_flagged"], 0),
+        ("attacks high, shared address pool", result["shared_pool"]["high"], 64),
+        ("attacks medium+, shared address pool", result["shared_pool"]["medium_plus"], 80),
     ]
     problems = [name for name, got, want in checks if got != want]
     if args.json:
