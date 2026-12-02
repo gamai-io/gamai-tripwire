@@ -30,6 +30,18 @@ python3 -m tripwire canary generate --count 1 --registry canaries.json \
 # --plant-dir writes one decoy document per token; note the path in the site's own docs
 ```
 
+## The token must travel where the log can see it
+
+This is the failure that makes a canary look dead: `parse_combined` reads the request line, so a token in
+the **query string** (`?key=tw_...`) or in **basic auth** (`curl -u tw_...:`) arrives in `path` / `auth`,
+and the rule fires. A token sent only as `Authorization: Bearer ...` never reaches a combined-format log -
+the header is not recorded - and the canary scores nothing.
+
+Measured on the identical request: header -> no finding; `?key=` -> `canary_used` (critical, 10 points);
+`curl -u` -> `canary_used`. If your ingress writes headers or bodies (JSONL collector, Envoy access log
+with headers), a header token works; otherwise plant the query form, which is what the shipped decoy
+document teaches.
+
 ## 3. Watch and verify
 
 ```bash

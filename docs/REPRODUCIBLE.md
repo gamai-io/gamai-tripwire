@@ -1,38 +1,50 @@
 # Reproducible builds
 
-The published wheel and sdist can be rebuilt byte-for-byte from the tagged
-source, given the pinned build toolchain and the commit timestamp.
+Two different things get called reproducible, and this page separates them:
+
+| level | means | measured for 0.9.8 |
+|---|---|---|
+| **contents** | every file inside the artifact hashes the same | **yes**: 0 of 14 wheel members differ (`--contents`) |
+| **container bytes** | the `.whl`/`.tar.gz` file itself hashes the same | **no, for the already-published 0.9.8** - PyPI's wheel carries wall-clock zip timestamps (17:28:40 and 17:28:46) |
+
+The container difference is metadata only, not code: the zip records a timestamp per member, and the
+published wheel was built at 17:28:40 while a rebuild with `SOURCE_DATE_EPOCH=<tag commit>` stamps
+17:28:10. The files inside are identical.
 
 ## How
 
 ```bash
-git checkout v0.68.7
+git checkout v0.9.8
 export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
 python -m build
 python3 tools/normalize_sdist.py dist/*.tar.gz
 ```
 
-`pyproject.toml` pins `setuptools==78.1.0` in `[build-system]`, so an isolated
-build installs the same backend. `tools/normalize_sdist.py` rewrites the sdist's
-tar/gzip headers with that timestamp (build backends still stamp directories and
-`PKG-INFO` with the wall clock).
+`pyproject.toml` pins `setuptools==84.2.1` in `[build-system]` - the backend version that produced the
+published 0.9.8 artifacts (their `WHEEL` file says `Generator: setuptools (84.2.1)`). Before 2026-12-03 it
+said `setuptools>=68`, which is not a pin: two builders could get different bytes and both be "correct".
+`tools/normalize_sdist.py` rewrites the sdist's tar/gzip headers with that timestamp.
+
+Releases built after this change match byte-for-byte; 0.9.8 itself matches by contents.
 
 ## Check against PyPI
 
 ```bash
-python3 tools/verify_pypi.py --tag v0.68.7
+python3 tools/verify_pypi.py --tag v0.9.8 --contents   # files inside: 0 differ (expected: this passes)
+python3 tools/verify_pypi.py --tag v0.9.8              # container bytes: 2 differ for 0.9.8 (known)
 ```
 
-It rebuilds, normalizes, downloads the PyPI JSON and compares SHA-256 per file.
-Exit 0 means every published file is byte-identical to this rebuild.
+`--contents` opens both archives and compares the SHA-256 of every member, ignoring container metadata.
+Exit 0 means the code on PyPI is the code in the tag. The plain mode compares container hashes and is the
+strict check for releases built with the command above.
 
 ## What this does and does not prove
 
-- Proves: the artifact on PyPI matches this source tree, not just its version.
+- Proves: the files on PyPI match this source tree, not just its version.
 - Does not prove who built it: that is the PEP 740 attestation
-  (`https://pypi.org/integrity/<project>/<version>/<file>/provenance`).
-- A different Python or setuptools version can still change the bytes; the pin
-  and the documented command are the contract.
+  (`https://pypi.org/integrity/<project>/<version>/<file>/provenance`). Note that 0.9.8 and every release
+  published with a PyPI token have **no** attestation; only a trusted-publishing workflow produces one.
+- A different Python version can still change the bytes; the pin and the documented command are the contract.
 
 ## Every published number, and the command behind it
 

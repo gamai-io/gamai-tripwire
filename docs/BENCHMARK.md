@@ -15,7 +15,7 @@ Agentic ASI02). That is a gap, not a claim of novelty: our corpus is ours, and t
 
 ```bash
 python3 tools/gen_corpus.py --out corpus --benign 360 --attack 80 --seed 20261125
-python3 tools/gen_corpus.py --out holdout --benign 360 --attack 80 --seed 20261201
+python3 tools/gen_corpus.py --out holdout --benign 360 --attack 80 --seed 771122
 python3 tools/detbench.py --corpus corpus --holdout holdout --target-recall 0.95 \
     --nginx /var/log/nginx/access.log --trusted 127.0.0.1 --json out/detbench.json
 ```
@@ -41,21 +41,25 @@ held-out corpus (threshold fixed) **100 % recall, 0/360 benign flagged**.
 **The baseline that has to be beaten, stated in the same place.** A one-line rule — "if the session
 contains a `401`, call it an attack" — scores **0/360 benign flagged and 64/80 attacks detected** on this
 corpus. Our system scores **0/360 and 80/80** at the same operating point, and **64/80** at `high`.
-So the measured value of the 14 rules over that baseline is the **16 attacks that never produce a 401**
+So the measured value of the 18 rules over that baseline is the **16 attacks that never produce a 401**
 (20 % of the corpus) and the severity ordering, not the 0/360 — which the baseline gets for free because
 no benign session in this corpus contains a rejection. Any future corpus must keep that row honest: if the
 gap over `any-401` disappears, the headline is a status code, not detection.
 
-Latency per session: **p50 0.31 ms, p95 1.52 ms, max 2.71 ms** over 440 sessions.
+Latency per session: **p50 0.31 ms, p95 1.34-1.61 ms across runs, max 2.71 ms** over 440 sessions.
 
 ### One real log, unlabelled
 
 `gamai.io` nginx access log, 2026-12-01, with the local reverse proxy declared trusted so the client address is
-taken from the forwarded field:
+taken from the forwarded field. **The snapshot is not in this repository** (it names real client addresses),
+so this figure is an operator measurement, not something a reader can rerun; the same log had rotated by
+2026-12-03, when it measured 8,811 rows / 455 sessions / 10 flagged (2.20 %). Both are flag rates on an
+unlabelled log:
 
 | rows | sessions | flagged (≥ medium) | time |
 |---|---|---|---|
 | 3,766 | 604 | **7 (1.16 %)** | 160.5 ms |
+| 8,811 | 455 | **10 (2.20 %)** | not recorded |
 
 This is a **flag rate, not a false-positive rate**: the log has no labels. Of the 7, two carry the shape of a
 scanner (`auth_failure_streak`; `path_burst` + `wide_probe`) and five do not — they are the honest unknown, and
@@ -80,7 +84,7 @@ sees a permanent false positive from its own proxy, which is why the flag is in 
 ```bash
 git clone https://github.com/gamai-io/gamai-tripwire && cd tripwire
 python3 tools/gen_corpus.py --out corpus --benign 360 --attack 80 --seed 20261125
-python3 tools/gen_corpus.py --out holdout --benign 360 --attack 80 --seed 20261201
+python3 tools/gen_corpus.py --out holdout --benign 360 --attack 80 --seed 771122
 python3 tools/detbench.py --corpus corpus --holdout holdout --target-recall 0.95
 ```
 

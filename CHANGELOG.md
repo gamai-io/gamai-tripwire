@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **`distributed_path_probe`** (3, 6 if wide): one path rejected from 3+ addresses with 2+ distinct
+  credentials. `key_across_addresses` needs the *same* key, so one key per address scored zero. The
+  two-credential clause keeps a single dead key sprayed from several offices out of it.
+- **`data_volume` is O(rows), not O(sessions x rows)**. 300,000 rows / 10k sources / window 86,400 took
+  **697 s**; it is **7.2 s** now. `tools/bench.py` grows that case and `--ips` now emits exactly the
+  requested address count (it emitted 251 for `ips=1`).
+- **Canary decoy teaches the query form.** A token sent only in `Authorization` is invisible to a
+  combined-format log, so the shipped document now shows `?key=...` and says why. `--contents` added to
+  `tools/verify_pypi.py`: files inside the wheel are identical to PyPI (0 of 14), the container hash is not.
 - **`auth_failure_burst`** (4, behaviour only) and **`slow_scan_multiua`** (2): the first defeats path
   rotation of `auth_failure_streak`, the second is the case `low_and_slow_scan` throws away when a scanner
   uses two UA strings. Corpus unchanged: 0/360 benign, 80/80 attacks, 64 high. Red-team cases: 30 x 4xx with

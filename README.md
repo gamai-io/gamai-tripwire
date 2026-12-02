@@ -185,6 +185,7 @@ tailing, `--now <epoch>` for a fixed cut-off. An empty or unparsable file exits
 | `auth_failure_streak` | 4 | 5+ rejected credentials on one endpoint within 60 s |
 | `auth_failure_burst` | 4 | 5+ rejections in 60 s across 2+ paths **and** 2+ credentials (defeats path rotation) |
 | `slow_scan_multiua` | 2 | 10+ 4xx paths with 2+ user agents and a 4xx share >= 50 % |
+| `distributed_path_probe` | 3 (6) | one path failing from 3+ addresses with 2+ distinct credentials, 25 % failure share |
 | `spec_derived_novel_path` | 3 | first request to a path right after a spec fetch (needs two 401/403/404 in the session) |
 | `docs_link_follow` | 3 | request whose Referer is an API/spec document (needs two 401/403/404 in the session) |
 | `read_after_submit` | 2 | repeated GETs refused by submit-only endpoints |
@@ -222,9 +223,9 @@ python3 tools/measure.py --corpus corpus
 | 360 benign sessions (adds a service that shares one **working** key across 4 egress addresses) | **0 at medium or higher**; 51/360 score `tool_switch`=2 at `low` (alert, never deny) |
 | 80 attack sessions (adds a key rotated across 8 addresses) | **64 high**, **80 medium or higher** |
 | **held-out corpus**, different seed (771122), same 360/80 split | **0 at medium or higher**, **64 high**, **80 medium+** — identical to the tuning seed |
-| **baseline: "any 401 in the session"** (one line, no rules) | **0/360 benign**, **64/80 attacks** — see `docs/BENCHMARK.md`; the 14 rules add the 16 attacks that never produce a 401 |
-| this server's nginx log (snapshot 2026-11-24): 4,048 requests, 238 sources | 5 flagged ≥ medium, **0 proven false positives**, 3 confirmed WordPress probing + a 770-path scanner that answers only 301 |
-| 100,000 requests from one address on one path, one key | **1.20 s** analyse on the 2026-11-24 host (658 s before the fix); a 2026-11-29 re-run on a different box measured 7.9 s — the number depends on the machine, and the command is `python3 tools/bench.py` |
+| **baseline: "any 401 in the session"** (one line, no rules) | **0/360 benign**, **64/80 attacks** — see `docs/BENCHMARK.md`; the 18 rules add the 16 attacks that never produce a 401 |
+| this server's nginx log, 2026-11-24 run (snapshot not committed - the figure is an operator measurement, reproducibility unverified): 4,048 requests, 238 sources | 5 flagged >= medium, **0 inspected and shown benign**, 3 confirmed WordPress probing + a 770-path scanner that answers only 404 |
+| 100,000 requests from one address on one path, one key | **1.87 s** analyse with `tools/bench.py`'s generator (`ips=1, paths=1`) after the 2026-12-03 `data_volume` fix; 300k rows / 10k sources is 7.2 s. The old O(sessions x rows) loop made both of these minutes |
 
 Method, per-family tables and the four changes the measurement forced (including
 `tool_switch` dropping from 3 to 2 because it flagged 50 of 300 benign sessions)
@@ -241,16 +242,16 @@ below). Measured on 2026-11-26, 100,000 rows / 200 sources inside a 600 s window
 |---|---|---|---|
 | `--stream --chunk 200000` | 600 s | **146 MB** | 2.46 s |
 
-Memory is bounded by **sources in the window** (roughly 1.8 KB each), not by the
-file: 500,000 distinct sources in one window measured **914 MB**, which is why the
-next paragraph exists.
+Memory is bounded by **rows in the window** (roughly 1.5 KB each), not by the file or the source
+count: 100,000 rows measured **148.7 MB with one source** and **146.6 MB with 200 sources** - the source
+count barely moves it. That is why `--max-sources` and chunked streaming exist.
 
 ```bash
 tripwire watch --log access.log --stream --window 600 --chunk 200000
 ```
 
 **A source-rotating flood is refused, not half-scored.** The deny list is validated by `nginx -t` in the test suite
-(`tests/test_nginx.py`). Rebuilds are reproducible: `docs/REPRODUCIBLE.md`, and the release workflow rebuilds each tag and compares the bytes with PyPI (`tools/verify_pypi.py`).
+(`tests/test_nginx.py`). The build is pinned and content-reproducible (0 of 14 wheel files differ on a rebuild; the published 0.9.8 container bytes differ only by zip timestamps): `docs/REPRODUCIBLE.md`, and the release workflow rebuilds each tag and compares the bytes with PyPI (`tools/verify_pypi.py`).
 
 `--max-sources`
 (default 200,000) is the point where a window cannot be scored honestly: the run
@@ -287,7 +288,7 @@ and what is deliberately missing are in
 python -m pytest -q tests/
 ```
 
-199 tests collected (2 need nginx; they skip where it is absent): the reported timeline scores **high** with all four decisive rules; a
+203 tests collected (2 need nginx; they skip where it is absent): the reported timeline scores **high** with all four decisive rules; a
 canary in the same log is **critical**; a developer switching to `curl` stays
 **low**; a doc reader without a failed check is suppressed; one document unlocks
 one path; a redirect-heavy scan is caught without any 4xx; a search bot is not a

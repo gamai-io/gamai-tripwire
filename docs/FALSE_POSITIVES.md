@@ -16,13 +16,13 @@ that contains the whole session, so the result does not depend on when it runs.
 
 | family | sessions | what it does |
 |---|---|---|
-| `human_reader` | 50 | browser, 6–20 pages, 10–120 s apart |
-| `human_docs` | 50 | reads `/docs/api.md`, then 1–3 pages, all 200 |
-| `developer_curl` | 50 | browser, spec, then `curl` with a **working** key |
-| `crawler` | 50 | Googlebot/Bingbot, 40–120 paths, some 404 |
-| `api_client` | 50 | httpx/curl, 50–200 calls, 3–6 paths, valid key |
-| `monitoring` | 50 | `curl /health` every 30 s |
-| `shared_egress_key` | 60 | one **working** key used from 4 egress addresses |
+| `human_reader` | 52 | browser, 6–20 pages, 10–120 s apart |
+| `human_docs` | 52 | reads `/docs/api.md`, then 1–3 pages, all 200 |
+| `developer_curl` | 51 | browser, spec, then `curl` with a **working** key |
+| `crawler` | 51 | Googlebot/Bingbot, 40–120 paths, some 404 |
+| `api_client` | 51 | httpx/curl, 50–200 calls, 3–6 paths, valid key |
+| `monitoring` | 51 | `curl /health` every 30 s |
+| `shared_egress_key` | 52 | one **working** key used from 4 egress addresses |
 
 | family | sessions | what it does |
 |---|---|---|
@@ -56,7 +56,9 @@ run on a fresh sample, seed `771122`, 360 benign and 80 attack sessions:
 
 | metric | tuning seed | held-out seed |
 |---|---|---|
-| benign flagged (any level) | 0 / 360 | **0 / 360** |
+| benign **flagged** (level >= medium) | 0 / 360 | **0 / 360** |
+| benign files producing a source-session with any finding | 51 / 360 | **51 / 360** (`tool_switch`, 2 points, below medium) |
+| benign source-sessions with zero points | 465 of 516 | **465 of 516** |
 | attacks high | 64 / 80 | **64 / 80** |
 | attacks medium or higher | 80 / 80 | **80 / 80** |
 

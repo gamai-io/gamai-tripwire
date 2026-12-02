@@ -21,7 +21,7 @@ implements it — or the honest gap.
 | credentials reused across addresses (IT) | rule `key_across_addresses` (one key, ≥3 addresses, ≥25% failures) and `key_probing` | cannot see keys that never fail |
 | agents reusing API specs to find unknown paths (CH, IT) | rule `spec_derived_novel_path` — first appearance of a path within 60 s of a spec fetch, one per document | needs the spec in the docroot to be linked from the site |
 | detect the switch of tools/browser fingerprint (CH) | `ua_flip` (desktop↔mobile claim in ≤300 s), `tool_switch` (browser→curl in 15 min) | a single rule is weak by design and weighted as such (2 points) |
-| block only on evidence, not on behaviour alone (all three warn against false positives) | `deny_evidence` refuses to block on behaviour or volume; only identity-grade evidence (canary, spec-derived path with corroboration) blocks | the operator chooses the policy; the default is "advise, do not block" |
+| block only on evidence, not on behaviour alone (all three warn against false positives) | `deny_evidence` refuses to block on behaviour or volume. Only credential evidence denies: `canary_used`, `key_probing`, `auth_failure_streak`, `key_across_addresses`. `spec_derived_novel_path` and `docs_link_follow` are in `BEHAVIOUR_RULES` - they alert and never deny, even at `high`. | blocking itself is the operator's edge |
 | reduce exposure, MFA/passkeys, least privilege (CH, UK) | outside this repository — that is `gama-mandate` (passkey approvals, policy limits) and the operator's ingress | not something a log analyser can enforce |
 
 ## What this mapping is not

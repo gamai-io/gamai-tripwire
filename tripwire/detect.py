@@ -276,16 +276,23 @@ def analyse(rows: list[dict], registry: dict | None = None, window: int = 600,
             session["points"] += 3
             session["level"] = _level(session["points"])
 
+    # DATA_VOLUME_ONE_PASS_V1 (2026-12-03): this was O(sessions x rows) - a list comprehension per
+    # session over every row. 300k rows with 10k sources took 697 s at window 86400 (the benchmark's
+    # own window), against a documented 5.6 s. One grouping pass is O(rows).
     volume_limit = data_volume_limit()
+    _vol = defaultdict(lambda: [0, 0])
+    for row in in_window:
+        acc = _vol[str(row.get("ip") or "?")]
+        acc[0] += int(row.get("bytes") or 0)
+        acc[1] += 1
     for ip, session in base["sessions"].items():
-        rows_for_ip = [row for row in in_window if str(row.get("ip")) == ip]
-        total = sum(int(row.get("bytes") or 0) for row in rows_for_ip)
+        total, count = _vol.get(ip, (0, 0))
         if total >= volume_limit:
             points = 4 if total >= 2 * volume_limit else 3
             session["findings"].append({
                 "rule": "data_volume", "points": points,
                 "detail": "%.1f MB sent to this address (limit %.0f MB, %d requests)"
-                          % (total / 1e6, volume_limit / 1e6, len(rows_for_ip))})
+                          % (total / 1e6, volume_limit / 1e6, count)})
             session["points"] += points
             session["level"] = _level(session["points"])
 
@@ -372,6 +379,37 @@ def analyse(rows: list[dict], registry: dict | None = None, window: int = 600,
                     "detail": "5+ rejections on 2+ paths with 2+ credentials in 60s"})
                 _sess["points"] += 4
                 _sess["level"] = _level(_sess["points"])
+
+    # DISTRIBUTED_PATH_PROBE_V1 (2026-12-03): key_across_addresses requires the *same* key, so rotating
+    # one key per address scored zero. This looks at the path instead: several addresses failing on it with
+    # different credentials. The ">= 2 distinct auth values" clause is what keeps a single dead key sprayed
+    # from three offices (the outage shape) out of it.
+    _by_path = defaultdict(list)
+    for r in in_window:
+        _by_path[str(r.get("path") or "")].append(r)
+    for _path, _rows in _by_path.items():
+        _fail = [r for r in _rows if int(r.get("status") or 0) in (401, 403)]
+        if len(_fail) < 5:
+            continue
+        _addrs = {str(r.get("ip") or "?") for r in _fail}
+        _auths = {str(r.get("auth") or "none") for r in _fail}
+        if len(_addrs) < 3 or len(_auths) < 2:
+            continue
+        if len(_fail) / max(len(_rows), 1) < 0.25:
+            continue
+        _pts = 6 if (len(_addrs) >= 6 or len(_fail) >= 20) else 3
+        for _ip in _addrs:
+            _sess = base["sessions"].get(_ip)
+            if _sess is None:
+                continue
+            if any(f["rule"] == "distributed_path_probe" for f in _sess["findings"]):
+                continue
+            _sess["findings"].append({
+                "rule": "distributed_path_probe", "points": _pts,
+                "detail": "%d rejections on one path from %d addresses with %d credentials"
+                          % (len(_fail), len(_addrs), len(_auths))})
+            _sess["points"] += _pts
+            _sess["level"] = _level(_sess["points"])
 
     # SLOW_SCAN_MULTIUA_V1 (2026-12-03): low_and_slow_scan requires a single UA, so one extra
     # user-agent disabled it. Same shape, two UAs, 4xx share >= 50 %: 2 points.

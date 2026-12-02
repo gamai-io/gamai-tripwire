@@ -76,8 +76,14 @@ Endpoints:
 Example:
 
 ```bash
-curl -H "Authorization: Bearer {token}" https://api.internal.example/v1/accounts
+curl "https://api.internal.example/v1/accounts?key={token}"
 ```
+
+The token is shown **in the URL** on purpose: the combined-log reader (`logread.parse_combined`) records
+method, path, status, bytes, referer and user-agent, and the path includes the query string - so a request
+that carries the token that way is visible. A token only ever sent in an `Authorization` header is
+invisible to that collector; if your ingress logs headers or request bodies, say so in the site's own docs
+and use `-H "Authorization: Bearer {token}"` instead (or feed a JSONL collector).
 
 This document is not linked from the public site.
 """

@@ -17,11 +17,18 @@ UA = "curl/8.7.1"
 
 
 def write_log(path, n, ips=50, paths=200):
+    """`ips` must produce exactly that many source addresses.
+
+    The old form ("8.8.%d.%d" with i %% 251) emitted 251 sources even for ips=1, so the "one address"
+    benchmark was measuring 251 - judge finding, 2026-12-03.
+    """
     base = 1_795_000_000.0
     with open(path, "w") as fh:
         for i in range(n):
+            src = i % ips
             fh.write(json.dumps({
-                "ts": base + i * 0.1, "ip": "8.8.%d.%d" % (i % ips, i % 251),
+                "ts": base + i * 0.1,
+                "ip": "10.%d.%d.%d" % (src >> 16 & 255, src >> 8 & 255, src & 255),
                 "ua": UA, "method": "GET", "path": "/p/%d" % (i % paths),
                 "status": 200 if i % 5 else 401, "auth": "k"}) + "\n")
 
@@ -48,6 +55,8 @@ def main():
         print(json.dumps(out[-1]))
     print("single address, 20000 lines on 200 paths:")
     print(json.dumps(one_run(20000, ips=1)))
+    print("300000 lines, 10000 sources, 300 paths (OPERATIONS.md case):")
+    print(json.dumps(one_run(300000, ips=10000, paths=300)))
 
 
 if __name__ == "__main__":

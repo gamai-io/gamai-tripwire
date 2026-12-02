@@ -106,7 +106,7 @@ After the linear-window fixes (0.3.0 + `gama-mandate` 0.44), measured on the aut
 |---|---|---|
 | 20,000 lines, 1 address, 1 path | **0.27 s** | 49 MB |
 | 100,000 lines, 1 address, 1 path, **one** key | **1.20 s** | 1.5 KB/row |
-| 300,000 lines, 10k sources, 300 paths | **5.6 s** | 303 MB |
+| 300,000 lines, 10k sources, 300 paths (window 86,400) | **7.2 s** analyse, 2.6 s parse | 387 MB |
 
 A re-run of the 100,000-line case on a different host (2026-11-29) measured **7.9 s**, so treat the table
 as one machine, not as a specification.

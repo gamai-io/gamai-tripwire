@@ -14,7 +14,7 @@ python3 -m tripwire watch --log access_20261128_29.log --format auto \
 | client addresses after XFF resolution | 1,251 |
 | sessions at **high** | 9 |
 | sessions at **medium** | 4 |
-| sessions at **low** (one weak rule) | 1,238 |
+| sessions at **low** | 1,238 - of which **1,231 have zero points and no finding** and **7 carry one weak rule** |
 | deny entries | **1** (credential-failure evidence) |
 | deny skipped | 1,250 (behaviour alone never denies) |
 
