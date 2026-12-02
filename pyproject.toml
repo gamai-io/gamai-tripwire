@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gamai-tripwire"
-version = "0.9.8"
+version = "0.9.7"
 description = "Detect automated/agent-like behaviour inbound (canaries, spec-derived paths, tool switching, key probing); does not claim to tell an AI agent from any other script."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -30,8 +30,6 @@ Homepage = "https://gamai.io/tripwire.html"
 Repository = "https://github.com/gamai-io/gamai-tripwire"
 Issues = "https://github.com/gamai-io/gamai-tripwire/issues"
 Changelog = "https://github.com/gamai-io/gamai-tripwire/blob/main/CHANGELOG.md"
-Writing = "https://dev.to/renatoschustdot"
-X = "https://x.com/gamai_io"
 
 [project.scripts]
 tripwire = "tripwire.cli:main"
