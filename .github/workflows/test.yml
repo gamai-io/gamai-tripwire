@@ -18,7 +18,15 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install
-        run: python -m pip install --upgrade pip && python -m pip install -e . && python -m pip install pytest ruff build twine
+        # The corpus numbers are a property of the pair (tripwire + mandate): the document rules were
+        # made corroboration-based in gama-mandate after 1.0.59, so installing the PyPI release here
+        # would measure the old rules and the claims check would fail on 137/360. Pin the reviewed commit
+        # until the release catches up.
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+          python -m pip install "gama-mandate @ git+https://github.com/gamai-io/gama-mandate@006ad7aba882"
+          python -m pip install pytest ruff build twine
       - name: Lint
         run: ruff check .
       - name: nginx (the deny-list parse test needs the real binary)
@@ -43,6 +51,6 @@ jobs:
         if: matrix.python-version == '3.12'
         run: |
           python -m venv /tmp/whl
-          /tmp/whl/bin/pip install -q dist/*.whl gama-mandate
+          /tmp/whl/bin/pip install -q dist/*.whl "gama-mandate @ git+https://github.com/gamai-io/gama-mandate@006ad7aba882"
           /tmp/whl/bin/tripwire --help > /dev/null
           /tmp/whl/bin/python -c "import tripwire; print('wheel', tripwire.__version__)"

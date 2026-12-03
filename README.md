@@ -58,8 +58,14 @@ what an inbound detector needs and an authorisation log cannot give:
 ## Install
 
 ```bash
-pip install gamai-tripwire      # pulls gama-mandate >= 0.43 for the base rules + ledger
+pip install gamai-tripwire      # pulls gama-mandate for the base rules + ledger
 ```
+
+**Which mandate version the numbers below need.** The two document rules count only when the same session
+produced **two** rejections; that condition lives in `gama-mandate` and landed after 1.0.59. With
+`gama-mandate==1.0.59` (the newest release on 2026-12-03) the benign document rules fire on **137 of 360**
+sessions instead of 0. The corpus numbers on this page are therefore a property of the *pair*;
+`docs/REPRODUCIBLE.md` says how CI pins the reviewed commit until the release catches up.
 
 Python 3.9+, no services, no model, no network calls at analysis time.
 

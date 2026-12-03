@@ -1,5 +1,8 @@
 [build-system]
-requires = ["setuptools==84.2.1"]
+requires = [
+  "setuptools==84.2.1; python_version >= '3.10'",
+  "setuptools==78.1.0; python_version < '3.10'",  # 84 requires >=3.10; 3.9 keeps the last backend it can build with
+]
 build-backend = "setuptools.build_meta"
 
 [project]

@@ -46,6 +46,14 @@ strict check for releases built with the command above.
   published with a PyPI token have **no** attestation; only a trusted-publishing workflow produces one.
 - A different Python version can still change the bytes; the pin and the documented command are the contract.
 
+## Which mandate the corpus numbers need
+
+The corpus numbers are a property of the pair: the two document rules count only when the same session produced
+two `401`/`403`/`404`, and that condition is in `gama-mandate`, after 1.0.59. CI therefore installs
+`gama-mandate @ git+...@006ad7a` (the reviewed commit) rather than the PyPI release; with the released 1.0.59
+the same check measures **137/360** benign sessions flagged instead of 0. When mandate 1.0.60 ships, the pin
+becomes `gama-mandate>=1.0.60` and the two numbers agree again.
+
 ## Python 3.9
 
 `requires-python = ">=3.9"` used to be an unverified claim (the CI runs 3.12). Measured 2026-12-03 in
