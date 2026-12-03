@@ -225,7 +225,7 @@ python3 tools/measure.py --corpus corpus
 | **shared address pool** (`tools/pool_swap.py`: benign and attack on the same /24, 64 addresses carry both) | **0/360**, **64 high**, **80 medium+** - identical, so nothing keys on the address range |
 | **held-out corpus**, different seed (771122), same 360/80 split | **0 at medium or higher**, **64 high**, **80 medium+** — identical to the tuning seed |
 | **baseline: "any 401 in the session"** (one line, no rules) | **0/360 benign**, **64/80 attacks** — see `docs/BENCHMARK.md`; the 18 rules add the 16 attacks that never produce a 401 |
-| this server's nginx log, 2026-11-24 run (snapshot not committed - the figure is an operator measurement, reproducibility unverified): 4,048 requests, 238 sources | 5 flagged >= medium, **0 inspected and shown benign**, 3 confirmed WordPress probing + a 770-path scanner that answers only 404 |
+| this server's nginx log, 2026-11-24 run (snapshot not committed - the figure is an operator measurement, reproducibility unverified): 4,048 requests, 238 sources | 5 flagged >= medium, **0 inspected and shown benign**, 3 confirmed WordPress probing + a 770-path scanner |
 | 100,000 requests from one address on one path, one key | **1.87 s** analyse with `tools/bench.py`'s generator (`ips=1, paths=1`) after the 2026-12-03 `data_volume` fix; 300k rows / 10k sources is 7.2 s. The old O(sessions x rows) loop made both of these minutes |
 
 Method, per-family tables and the four changes the measurement forced (including

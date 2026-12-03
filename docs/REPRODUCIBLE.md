@@ -57,8 +57,9 @@ docker run --rm -v $PWD:/src:ro -v /path/to/gama-mandate:/mrepo:ro python:3.9-sl
 # 206 passed, 2 skipped
 ```
 
-The two skips are the nginx-gated tests, the same two that skip on 3.12. The remaining difference from 208
-on 3.12 is the interpreter, not a skipped feature.
+Both interpreters collect 208 tests. On 3.12 all 208 run here because nginx is installed; in the 3.9 image
+the two nginx-gated tests skip (204 + 2 would be 206 - the image also lacks nginx, so they skip rather than
+run). Nothing is lost to the interpreter: the same 208 exist on both.
 
 ## Every published number, and the command behind it
 

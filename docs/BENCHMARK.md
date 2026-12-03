@@ -42,7 +42,7 @@ held-out corpus (threshold fixed) **100 % recall, 0/360 benign flagged**.
 contains a `401`, call it an attack" — scores **0/360 benign flagged and 64/80 attacks detected** on this
 corpus. Our system scores **0/360 and 80/80** at the same operating point, and **64/80** at `high`.
 So the measured value of the 18 rules over that baseline is the **16 attacks that never produce a 401**
-(20 % of the corpus) and the severity ordering, not the 0/360 — which the baseline gets for free because
+(20 % of the attacks) and the severity ordering, not the 0/360 — which the baseline gets for free because
 no benign session in this corpus contains a rejection. Any future corpus must keep that row honest: if the
 gap over `any-401` disappears, the headline is a status code, not detection.
 
