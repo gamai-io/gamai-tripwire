@@ -26,7 +26,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import random
 import shutil
 
 POOL = ["192.0.2.%d" % i for i in range(1, 251)]
