@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gamai-tripwire"
-version = "0.9.8"
+version = "0.9.9"
 description = "Detect automated/agent-like behaviour inbound (canaries, spec-derived paths, tool switching, key probing); does not claim to tell an AI agent from any other script."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -15,7 +15,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{name = "Renato Šuster", email = "renato@gamatrade.ba"}]
 keywords = ["ai-agents", "security", "detection", "canary", "honeytoken", "access-log"]
-dependencies = ["gama-mandate>=0.43"]
+dependencies = ["gama-mandate>=1.0.60"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Operating System :: OS Independent",

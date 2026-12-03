@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.9 — 2026-12-03
 
 - **`tools/measure.py --window`**: the corpus was scored with an unbounded window while production defaults
   to 600 s. Measured both: **identical** (0/360, 80/80, 64 high), because every corpus session is shorter

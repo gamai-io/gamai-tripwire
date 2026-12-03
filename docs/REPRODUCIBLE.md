@@ -2,10 +2,10 @@
 
 Two different things get called reproducible, and this page separates them:
 
-| level | means | measured for 0.9.8 |
+| level | means | measured for 0.9.8 (pre-fix release) |
 |---|---|---|
 | **contents** | every file inside the artifact hashes the same | **yes**: 0 of 14 wheel members differ (`--contents`) |
-| **container bytes** | the `.whl`/`.tar.gz` file itself hashes the same | **no, for the already-published 0.9.8** - PyPI's wheel carries wall-clock zip timestamps (17:28:40 and 17:28:46) |
+| **container bytes** | the `.whl`/`.tar.gz` file itself hashes the same | **no, for the already-published 0.9.8** (0.9.9 is built with the documented command) - PyPI's wheel carries wall-clock zip timestamps (17:28:40 and 17:28:46) |
 
 The container difference is metadata only, not code: the zip records a timestamp per member, and the
 published wheel was built at 17:28:40 while a rebuild with `SOURCE_DATE_EPOCH=<tag commit>` stamps
@@ -14,7 +14,7 @@ published wheel was built at 17:28:40 while a rebuild with `SOURCE_DATE_EPOCH=<t
 ## How
 
 ```bash
-git checkout v0.9.8
+git checkout v0.9.9
 export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
 python -m build
 python3 tools/normalize_sdist.py dist/*.tar.gz
@@ -30,8 +30,8 @@ Releases built after this change match byte-for-byte; 0.9.8 itself matches by co
 ## Check against PyPI
 
 ```bash
-python3 tools/verify_pypi.py --tag v0.9.8 --contents   # files inside: 0 differ (expected: this passes)
-python3 tools/verify_pypi.py --tag v0.9.8              # container bytes: 2 differ for 0.9.8 (known)
+python3 tools/verify_pypi.py --tag v0.9.9 --contents   # files inside: 0 differ (expected: this passes)
+python3 tools/verify_pypi.py --tag v0.9.9              # 0.9.9 was built with SOURCE_DATE_EPOCH, so this passes too
 ```
 
 `--contents` opens both archives and compares the SHA-256 of every member, ignoring container metadata.

@@ -18,14 +18,12 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install
-        # The corpus numbers are a property of the pair (tripwire + mandate): the document rules were
-        # made corroboration-based in gama-mandate after 1.0.59, so installing the PyPI release here
-        # would measure the old rules and the claims check would fail on 137/360. Pin the reviewed commit
-        # until the release catches up.
+        # The corpus numbers are a property of the pair (tripwire + mandate): the document rules became
+        # corroboration-based in gama-mandate 1.0.60. Installing 1.0.59 measures 137/360 instead of 0,
+        # which is what this job is for.
         run: |
           python -m pip install --upgrade pip
-          # mandate first, from the reviewed commit, so the PyPI release is never pulled in as a dependency
-          python -m pip install "gama-mandate @ git+https://github.com/gamai-io/gama-mandate@006ad7aba882"
+          python -m pip install "gama-mandate>=1.0.60"
           python -m pip install -e . --no-deps
           python -m pip install pytest ruff build twine
       - name: Lint
@@ -52,6 +50,6 @@ jobs:
         if: matrix.python-version == '3.12'
         run: |
           python -m venv /tmp/whl
-          /tmp/whl/bin/pip install -q dist/*.whl "gama-mandate @ git+https://github.com/gamai-io/gama-mandate@006ad7aba882"
+          /tmp/whl/bin/pip install -q dist/*.whl "gama-mandate>=1.0.60"
           /tmp/whl/bin/tripwire --help > /dev/null
           /tmp/whl/bin/python -c "import tripwire; print('wheel', tripwire.__version__)"
